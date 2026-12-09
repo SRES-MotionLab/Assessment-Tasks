@@ -111,10 +111,10 @@ const keyOf = c => (c.session ? c.session+" · " : "") + c.candidateId;
    Criteria & rubric
    ================================================================ */
 const CRITERIA = [
-  { id:"decomp", short:"Decomp", name:"Breaking problems down & spotting patterns", part:"Part 1, levels 1–3",
-    bands:["Did not complete the early levels, even with hints.","Completed the simple routes but could not find a repeating pattern for the staircase.","Used a loop to solve the staircase.","Solved the staircase with an efficient loop quickly, with few attempts on the earlier levels and evidence of planning first."] },
+  { id:"decomp", short:"Decomp", name:"Breaking problems down & spotting patterns", part:"Part 1, levels 2, 3 and 5",
+    bands:["Did not solve any of the pattern levels (loops, loops inside loops, two robots).","Solved one pattern level, or needed several hints.","Solved at least two pattern levels with little help.","Solved all three: loop, nested loop and the two-robot level, without hints and with few attempts on the nested-loop level."] },
   { id:"debug", short:"Debug", name:"Testing & debugging", part:"Part 1, level 4",
-    bands:["Did not find the bug.","Got there mostly by trial and error (many runs or edits), or made partial progress using Step.","Fixed the bug with a reasonable number of attempts.","Found and fixed the bug with very few changes and attempts, and could explain what was wrong."] },
+    bands:["Did not find either bug.","Found the first bug only, or fixed both mostly by trial and error.","Fixed both bugs with a reasonable number of attempts and changes.","Fixed both bugs with close to the minimum changes (5) and few attempts, and could explain what was wrong."] },
   { id:"question", short:"Questions", name:"Asking clarifying questions", part:"Part 2",
     bands:["No questions for the client.","One or two general questions.","Three or more relevant questions.","Five or more questions covering several areas (users, rules, scale, constraints) that would change the design."] },
   { id:"priority", short:"Priorities", name:"Prioritising & thinking about users", part:"Part 2",
@@ -148,7 +148,7 @@ function analyse(S){
   A.pageHidden = ev.filter(e=>e.type==="page_hidden").length;
 
   /* ---------- Part 1 ---------- */
-  const lvIds = ["L1","L2","L3","L4"];
+  const lvIds = ["L1","L2","L3","L4","L5"];
   const lvStartEv = id => ev.find(e=>e.type==="level_start"&&e.d.level===id);
   const lvEndEv = id => ev.find(e=>(e.type==="level_end"||e.type==="skip_level")&&e.d.level===id);
   A.levels = lvIds.map(id=>{
@@ -163,7 +163,7 @@ function analyse(S){
       tiles:L.tilesAtSolve, best:L.bestTiles, usedLoop:L.usedLoop, reflection:L.reflection||"",
       secsToSolve: L.solvedAt ? (L.solvedAt-L.startedAt) : null, secsOnLevel: end ? end-L.startedAt : null,
       meanThink: gaps.length ? gaps.reduce((a,b)=>a+b,0)/gaps.length : null, quickRetries: quick,
-      stayed:L.stayedToImprove, program:L.finalProgram };
+      stayed:L.stayedToImprove, program:L.finalProgram, furthest:L.furthestStep||0 };
   });
   const lv = Object.fromEntries(A.levels.map(l=>[l.id,l]));
   A.lv = lv;
@@ -207,7 +207,7 @@ function analyse(S){
   A.qThemes = THEMES.filter(t=>t.re.test(qText)).length;
 
   // writing / reasoning
-  const reflections = [lv.L3&&lv.L3.reflection, lv.L4&&lv.L4.reflection, A.t1.reflection,
+  const reflections = [...["L2","L3","L4","L5"].map(id=>lv[id]&&lv[id].reflection), A.t1.reflection,
     ...A.msgs.map(m=>m.reply||""), ...(t3.final?[t3.final.buildFirst,t3.final.changedMost,t3.final.anotherHour]:[])];
   A.notes = S.notes || [];
   A.writtenWords = reflections.reduce((a,x)=>a+words(x),0) + A.notes.reduce((a,n)=>a+words(n.text),0);
@@ -219,25 +219,28 @@ function analyse(S){
 
 function suggest(A){
   const s = {}, ev = {};
-  const {L1,L2,L3,L4} = A.lv;
-  // decomposition
+  const {L1,L2,L3,L4,L5} = A.lv;
+  const name = {L2:"Loops (square)",L3:"Loops inside loops",L5:"Two robots, one program"};
+  // decomposition, patterns and generalising: levels 2, 3, 5
   ev.decomp = [];
-  if(L3&&L3.solved){ ev.decomp.push(`Staircase solved with a loop: ${L3.best} tiles (best possible 5), ${L3.runsToSolve} attempt(s), ${mmss(L3.secsToSolve)}.`); }
-  else if(L3&&L3.reached) ev.decomp.push(`Staircase ${L3.skipped?"skipped":"not solved"} after ${L3.runs} attempt(s).`);
-  else ev.decomp.push("Did not reach the staircase level.");
-  if(L2&&L2.solved) ev.decomp.push(`Walls level solved in ${L2.runsToSolve} attempt(s), ${L2.crashes} crash(es).`);
-  if(L1&&L1.solved) ev.decomp.push(`First level solved in ${L1.runsToSolve} attempt(s).`);
-  const hints123 = [L1,L2,L3].reduce((a,l)=>a+((l&&l.hints)||0),0); if(hints123) ev.decomp.push(`Used ${hints123} hint(s) on levels 1–3.`);
-  s.decomp = (L3&&L3.solved && L3.best<=6 && L3.runsToSolve<=3 && !L3.hints && L2&&L2.solved && L2.runsToSolve<=3) ? 4 : (L3&&L3.solved && L3.runsToSolve<=4 && !L3.hints) ? 3 : ((L3&&L3.solved) || (L1&&L1.solved && L2&&L2.solved)) ? 2 : 1;
+  const pat = [L2,L3,L5];
+  pat.forEach(l=>{
+    if(!l||!l.reached){ ev.decomp.push(`${name[l?l.id:"L5"]||"Level"}: not reached.`); return; }
+    ev.decomp.push(l.solved ? `${name[l.id]}: solved in ${l.runsToSolve} attempt(s), ${mmss(l.secsToSolve)}, ${l.best} tiles (best ${({L2:6,L3:8,L5:5})[l.id]})${l.hints?`, ${l.hints} hint(s)`:""}.`
+                            : `${name[l.id]}: ${l.skipped?"skipped":"not solved"} after ${l.runs} attempt(s)${l.hints?`, ${l.hints} hint(s)`:""}.`);
+  });
+  const nPat = pat.filter(l=>l&&l.solved).length, hPat = pat.reduce((a,l)=>a+((l&&l.hints)||0),0);
+  s.decomp = (nPat===3 && hPat===0 && L3.runsToSolve<=3) ? 4 : (nPat>=2 && hPat<=1) ? 3 : nPat>=1 ? 2 : 1;
 
-  // debugging
+  // debugging: level 4 (two bugs; minimum 5 edits; the original program crashes at step 4)
   ev.debug = [];
   if(L4&&L4.reached){
-    ev.debug.push(L4.solved ? `Bug fixed in ${L4.runsToSolve} attempt(s) with ${L4.edits} edit(s) (minimum is 1), ${mmss(L4.secsToSolve)}.` : `Bug ${L4.skipped?"skipped":"not fixed"}: ${L4.runs} attempt(s), ${L4.edits} edit(s).`);
+    ev.debug.push(L4.solved ? `Both bugs fixed in ${L4.runsToSolve} attempt(s) with ${L4.edits} edit(s) (minimum 5), ${mmss(L4.secsToSolve)}.`
+      : `${L4.furthest>4 ? "Fixed the first bug (swapped turns) but not the second" : "Did not fix either bug"}: ${L4.runs} attempt(s), ${L4.edits} edit(s)${L4.skipped?", then skipped":""}.`);
     ev.debug.push(L4.stepSessions ? `Used Step mode ${L4.stepSessions} time(s) (${L4.steps} steps) to trace the program.` : "Did not use Step mode on this level.");
     if(L4.quickRetries>=3) ev.debug.push(`${L4.quickRetries} quick retries (under 10 seconds apart), which suggests some trial and error.`);
   } else ev.debug.push("Did not reach the debugging level.");
-  s.debug = !(L4&&L4.reached) ? 1 : L4.solved ? ((L4.edits<=2 && L4.runsToSolve<=3) ? 4 : (L4.edits<=4 && L4.runsToSolve<=4) ? 3 : 2) : (L4.stepSessions ? 2 : 1);
+  s.debug = !(L4&&L4.reached) ? 1 : L4.solved ? ((L4.edits<=6 && L4.runsToSolve<=4) ? 4 : (L4.edits<=9 && L4.runsToSolve<=6) ? 3 : 2) : ((L4.furthest>4 || L4.stepSessions) ? 2 : 1);
 
   // questions
   const nq = A.t3.questions.length;
@@ -340,7 +343,7 @@ function renderOverview(){
       const L4 = A.lv.L4||{};
       return `<tr style="cursor:pointer" data-k="${esc(k)}">
         <td><b>${esc(A.id)}</b>${A.session?` <span class="small muted">${esc(A.session)}</span>`:""}<div>${A.finished?'<span class="tag good">finished</span>':`<span class="tag warn">${esc(stageName(A.raw.stage))}</span>`}${A.pageHidden?` <span class="tag bad" title="Times the candidate left the page">left page ×${A.pageHidden}</span>`:""}</div></td>
-        <td class="num">${A.t1.solved}/4${A.t1.skips?` <span class="small muted">(${A.t1.skips} skipped)</span>`:""}</td>
+        <td class="num">${A.t1.solved}/5${A.t1.skips?` <span class="small muted">(${A.t1.skips} skipped)</span>`:""}</td>
         <td class="num">${A.t1.runs}</td><td class="num">${A.t1.crashes}</td>
         <td class="num">${L4.solved?L4.edits:"–"}</td>
         <td class="num">${A.t3.questions.length}</td><td class="num">${A.t3.features.length}</td>
@@ -386,15 +389,17 @@ function renderDetail(){
   <div class="panel">
     <h2>Part 1 · Robot routes</h2>
     <div class="tablewrap"><table><thead><tr><th>Level</th><th>Outcome</th><th class="num">Time</th><th class="num">Attempts</th><th class="num">Crashes</th><th class="num">Stopped short</th><th class="num">Step uses</th><th class="num">Hints</th><th class="num">Edits</th><th class="num">Tiles (best possible)</th><th class="num">Avg. think time</th></tr></thead>
-    <tbody>${A.levels.map((l,i)=>{ const opt=[7,13,5,8][i]; return !l.reached ? `<tr><td>${l.id}</td><td colspan="10" class="muted">not reached</td></tr>` : `<tr>
+    <tbody>${A.levels.map((l,i)=>{ const opt=[13,6,8,9,5][i]; return !l.reached ? `<tr><td>${l.id}</td><td colspan="10" class="muted">not reached</td></tr>` : `<tr>
       <td><b>${l.id}</b></td><td>${l.solved?'<span class="tag good">solved</span>':l.skipped?'<span class="tag warn">skipped</span>':'<span class="tag bad">not solved</span>'}${l.stayed?' <span class="tag">tried to improve</span>':""}</td>
       <td class="num">${mmss(l.secsToSolve ?? l.secsOnLevel)}</td><td class="num">${l.runs}${l.solved?` <span class="small muted">(${l.runsToSolve} to solve)</span>`:""}</td>
       <td class="num">${l.crashes}</td><td class="num">${l.shortRuns}</td><td class="num">${l.stepSessions}</td><td class="num">${l.hints}</td><td class="num">${l.edits}</td>
       <td class="num">${l.best!=null?l.best:"–"} <span class="small muted">(${opt})</span></td><td class="num">${l.meanThink!=null?Math.round(l.meanThink/1000)+"s":"–"}</td></tr>`; }).join("")}</tbody></table></div>
-    <p class="small muted">"Avg. think time" is the average time between attempts. Very short times with many attempts suggest trial and error; longer times suggest planning. For level 4, the bug can be fixed with a single added tile.</p>
+    <p class="small muted">"Avg. think time" is the average time between attempts. Very short times with many attempts suggest trial and error; longer times suggest planning. Level 4 has two bugs (swapped turns in Loop A, and a repeat count of 2 instead of 3); the minimum fix is 5 edits.</p>
     <div class="grid2" style="margin-top:8px">
-      <div><b>Staircase: how they found the loop</b>${quote(A.lv.L3&&A.lv.L3.reflection)}</div>
-      <div><b>Bug fix: how they found the bug</b>${quote(A.lv.L4&&A.lv.L4.reflection)}</div>
+      <div><b>Loops: what went in Loop A</b>${quote(A.lv.L2&&A.lv.L2.reflection)}</div>
+      <div><b>Loops inside loops: how they split the route</b>${quote(A.lv.L3&&A.lv.L3.reflection)}</div>
+      <div><b>Bug fix: what the bugs were and how they found them</b>${quote(A.lv.L4&&A.lv.L4.reflection)}</div>
+      <div><b>Two robots: making one program work for both</b>${quote(A.lv.L5&&A.lv.L5.reflection)}</div>
       <div><b>Hardest part and what they did when stuck</b>${quote(A.t1.reflection)}</div>
       <div><b>Confidence</b><div class="quote">${A.t1.confidence ? A.t1.confidence+" / 5" : "–"}</div></div>
     </div>
@@ -451,8 +456,9 @@ function listHTML(items, prio){
   return `<ol style="margin:0;padding-left:20px">${items.map(it=>`<li style="margin:3px 0">${prio?`<span class="pr ${it.priority||'none'}">${it.priority||"?"}</span> `:""}${esc(it.text)} <span class="small muted">(min ${it.minute ?? "?"})${it.edited?" · edited":""}</span></li>`).join("")}</ol>`;
 }
 function tagCls(e){ return /crash|skip|hidden/.test(e.type) || (e.type==="attempt_result" && e.d.result==="crash") ? "bad" : /solved|reply|final|note|reflection/.test(e.type) || (e.type==="attempt_result"&&e.d.result==="goal") ? "good" : /hint|message_shown|soft/.test(e.type) ? "warn" : ""; }
-const CMDN = {F:"Fwd",L:"Left",R:"Right",P:"Loop"};
-function prog(p){ if(!p) return ""; return `Main [${p.main.map(c=>CMDN[c]).join(", ")}]` + (p.loop&&p.loop.length?` · Loop ×${p.repeat} [${p.loop.map(c=>CMDN[c]).join(", ")}]`:""); }
+const CMDN = {F:"Fwd",L:"Left",R:"Right",U:"ToWall",A:"A",B:"B",P:"Loop"};
+function prog(p){ if(!p) return ""; const f=a=>a.map(c=>CMDN[c]||c).join(", ");
+  return `Main [${f(p.main)}]` + (p.A&&p.A.length?` · A×${p.repA} [${f(p.A)}]`:"") + (p.B&&p.B.length?` · B×${p.repB} [${f(p.B)}]`:"") + (p.loop&&p.loop.length?` · Loop ×${p.repeat} [${f(p.loop)}]`:""); }
 function describe(e){
   const d = e.d||{};
   switch(e.type){
@@ -461,7 +467,7 @@ function describe(e){
     case "run": return `${d.level}: Run · ${prog(d.program)}`;
     case "step_start": return `${d.level}: Step through · ${prog(d.program)}`;
     case "step": return `${d.level}: step ${d.n} (${CMDN[d.cmd]})`;
-    case "attempt_result": return `${d.level}: ${d.result==="goal"?"reached the star":d.result==="crash"?"crashed into "+(d.why==="wall"?"a wall":"the edge"):"stopped short of the star"} at step ${d.atStep}/${d.of}`;
+    case "attempt_result": return `${d.level}: ${d.result==="goal"?"reached the star":d.result==="crash"?(d.robot!=null&&d.robot>0?"robot "+(d.robot+1)+" ":"")+"crashed into "+(d.why==="wall"?"a wall":"the edge"):"finished without completing the level"} at step ${d.atStep}/${d.of}`;
     case "level_solved": return `${d.level}: solved with ${d.tiles} tiles in ${mmss(d.secs*1000)} · ${prog(d.program)}`;
     case "hint": return `${d.level}: asked for a hint`;
     case "skip_level": return `${d.level}: skipped${d.note?" · \""+d.note+"\"":""}`;
@@ -483,7 +489,7 @@ function describe(e){
 function stripSVG(A){
   const ev = A.raw.events||[], W = 1000, total = Math.max(A.totalMs, 60000);
   const x = t => Math.max(0, Math.min(W, (t-A.t0)/total*W));
-  const cols = {L1:"#9fb7f2",L2:"#6f93ea",L3:"#3f6fe0",L4:"#2346a8"};
+  const cols = {L1:"#a9bff4",L2:"#7f9fec",L3:"#5580e4",L4:"#2f5fcf",L5:"#1d3f99"};
   let segs = "";
   A.levels.forEach(l=>{ if(!l.reached) return; const L = A.raw.t1.levels[l.id]; const end = L.solvedAt || (ev.find(e=>(e.type==="level_end"||e.type==="skip_level")&&e.d.level===l.id)||{}).t || A.raw.t1.endedAt || ev[ev.length-1].t;
     segs += `<rect x="${x(L.startedAt)}" y="20" width="${Math.max(2,x(end)-x(L.startedAt))}" height="26" fill="${cols[l.id]}"><title>${l.id}: ${mmss(end-L.startedAt)}</title></rect><text x="${x(L.startedAt)+4}" y="38" font-size="12" fill="#fff">${l.id}</text>`; });

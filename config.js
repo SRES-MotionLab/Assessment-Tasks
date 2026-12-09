@@ -14,7 +14,7 @@ window.ASSESSMENT_CONFIG = {
   candidateIds: ["C1", "C2", "C3", "C4", "C5"],
 
   // Part 1 (robot routes): a gentle "time to move on" prompt appears after this many minutes.
-  task1SoftMinutes: 12,
+  task1SoftMinutes: 14,
 
   // Part 2 (design challenge): total length in minutes.
   task3Minutes: 15,

@@ -4,7 +4,7 @@ A 25–30 minute browser activity for T-Level Digital Software Development appli
 
 | Part | What the candidate does | What it shows you |
 |---|---|---|
-| **1 · Robot routes** (~12 min) | Guides a robot to a star using command tiles over four levels: a simple route, a route around walls, a staircase that needs a **loop**, and someone else's **buggy program** to fix. | Breaking problems down, spotting patterns, testing and debugging, planning versus trial and error. |
+| **1 · Robot routes** (~14 min) | Programs a robot with command tiles over five levels that get much harder: a warm-up route that collects a gem, a **loop**, **loops inside loops**, a colleague's program with **two bugs** to fix, and a final level where **one program must steer two robots** through corridors of different lengths. | Breaking problems down, spotting patterns, generalising, testing and debugging, planning versus trial and error. |
 | **2 · Design challenge** (15 min) | Plans a lab equipment booking app: lists questions for the client, prioritised features (Must, Should, Could, Won't), risks and a sketch. **Four client messages arrive while they work** (supervision rules, double bookings, accessibility, a budget cut). | Asking clarifying questions, prioritising, thinking about users, adapting to change. |
 
 A **💭 Note a thought** button is always on screen. It's the written equivalent of thinking aloud, which matters when five people are in the room at once.
@@ -43,7 +43,7 @@ google-apps-script/Code.gs   optional: collect results live in a Google Sheet
 - On iPads, consider **Guided Access** (Settings → Accessibility) to keep the candidate in Safari.
 
 **During the session**
-- Candidates pick their number, read the welcome screen and press **Start**. Everything after that is timed and guided on screen. Part 1 shows a gentle "time to move on" prompt after 12 minutes. Part 2 ends automatically after 15 minutes with three reflection questions.
+- Candidates pick their number, read the welcome screen and press **Start**. Everything after that is timed and guided on screen. Part 1 shows a gentle "time to move on" prompt after 14 minutes. Part 2 ends automatically after 15 minutes with three reflection questions.
 - If a page is refreshed or the browser closed by accident, reopening the same address on the same device carries on where the candidate left off.
 
 **After the session**
@@ -73,8 +73,8 @@ The dashboard suggests a band (1–4) for each of six criteria, using the logged
 
 | Criterion | Main evidence used |
 |---|---|
-| Breaking problems down and spotting patterns | Staircase solved with a loop, tiles used (best is 5), attempts, hints |
-| Testing and debugging | Level 4: edits needed (the minimum is 1), attempts, use of **Step** to trace |
+| Breaking problems down, patterns and generalising | Levels 2, 3 and 5 (loop, loops inside loops, two robots): solved or not, attempts, tiles used, hints |
+| Testing and debugging | Level 4 (two bugs): whether both were found, edits needed (the minimum is 5), attempts, use of **Step** to trace |
 | Asking clarifying questions | Number of client questions and range of topics |
 | Prioritising and thinking about users | Features listed, percentage prioritised, use of Must/Should/Could/Won't, coverage of clashes, training, no-shows and accessibility |
 | Adapting to change | For each client message, whether they updated the plan and whether they replied thoughtfully (the budget message needs re-prioritising) |
@@ -93,6 +93,6 @@ Use **Export CSV** to save scores, notes and decisions, or **Print / PDF** to fi
 
 - **Timings, candidate numbers and message times:** `config.js`.
 - **Client brief and messages:** search for `const BRIEF` and `const MESSAGES` in `index.html`.
-- **Robot levels:** search for `const LEVELS` in `index.html`. Each level is a small text map, where `#` is a wall, `S` is the start and `G` is the goal.
+- **Robot levels:** search for `const LEVELS` in `index.html`. Each level is a small text map, where `#` is a wall, `S` is the start, `G` is the goal and `D` is a gem.
 
 Everything is plain HTML and JavaScript with no build step and no external libraries.

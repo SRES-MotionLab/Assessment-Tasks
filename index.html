@@ -11,7 +11,7 @@
     --bg:#f3f5f9; --panel:#fff; --ink:#1c2333; --muted:#5d6678; --line:#dde2ec;
     --brand:#2b55d6; --brand-soft:#e7edff; --good:#138a63; --good-soft:#e3f6ef;
     --warn:#b8650d; --warn-soft:#fff3e2; --bad:#c23b3b; --bad-soft:#fdeaea;
-    --tF:#2b6fd6; --tL:#d9822b; --tR:#8a4fd1; --tP:#13917c;
+    --tF:#2b6fd6; --tL:#d9822b; --tR:#8a4fd1; --tU:#1f5a8f; --tA:#13917c; --tB:#b03a78;
     --radius:14px;
   }
   *{box-sizing:border-box}
@@ -41,6 +41,7 @@
   .topbar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
   .topbar .pill{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-size:.9rem}
   .topbar .btn{background:#fff;color:var(--ink)}
+  .topbar .btn.notebtn{background:#6fe0b8;color:#0b3d2e}
   .clock{font-variant-numeric:tabular-nums;font-weight:700}
   .clock.low{color:#ffcf7a}
   .demo{background:#ffcf7a;color:#3a2600;border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:700}
@@ -56,7 +57,9 @@
   .t1{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.05fr);gap:16px;align-items:start}
   @media (max-width:700px){.t1{grid-template-columns:1fr}}
   @media (max-width:900px){.t1{grid-template-columns:minmax(280px,.9fr) minmax(340px,1.1fr);gap:12px} .panel{padding:14px}}
-  .boardbox{display:flex;justify-content:center}
+  .boardbox{display:flex;justify-content:center;gap:12px}
+  .boardbox .bwrap{flex:1;max-width:480px;min-width:0}
+  .blabel{font-weight:700;font-size:.9rem;margin-bottom:4px;text-align:center}
   svg.board{width:100%;max-width:480px;height:auto;touch-action:manipulation;user-select:none}
   .status{min-height:48px;border-radius:10px;padding:10px 12px;margin-top:10px;background:#f6f8fc;border:1px solid var(--line)}
   .status.good{background:var(--good-soft);border-color:#b7e5d3}
@@ -69,7 +72,10 @@
   .tile{width:54px;height:56px;border-radius:10px;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1;position:relative}
   .tile .ic{font-size:24px}
   .tile .lb{font-size:10px;margin-top:3px;letter-spacing:.02em;font-weight:600;opacity:.95}
-  .tile.F{background:var(--tF)} .tile.L{background:var(--tL)} .tile.R{background:var(--tR)} .tile.P{background:var(--tP)}
+  .tile.F{background:var(--tF)} .tile.L{background:var(--tL)} .tile.R{background:var(--tR)} .tile.U{background:var(--tU)} .tile.A{background:var(--tA)} .tile.B{background:var(--tB)}
+  .tile.A .ic,.tile.B .ic{font-size:22px;font-weight:800}
+  .tile.mini{display:inline-flex;width:26px;height:26px;border-radius:6px;font-size:14px;vertical-align:middle}
+  .palette .tile:disabled{opacity:.3;cursor:not-allowed}
   .tile.sel{outline:4px solid #ffc531;outline-offset:2px}
   .tile.exec{box-shadow:0 0 0 4px #1c2333;transform:translateY(-3px)}
   .slot{width:54px;height:56px;border-radius:10px;border:2px dashed #c9d0de}
@@ -134,7 +140,7 @@
    ================================================================ */
 const CFG = Object.assign({
   endpoint: "", candidateIds: ["C1","C2","C3","C4","C5"],
-  task1SoftMinutes: 12, task3Minutes: 15, messageMinutes: [2,5,8,11]
+  task1SoftMinutes: 14, task3Minutes: 15, messageMinutes: [2,5,8,11]
 }, window.ASSESSMENT_CONFIG || {});
 const QS = new URLSearchParams(location.search);
 const DEMO = QS.get("demo") === "1";
@@ -193,6 +199,7 @@ function thoughtButton(){
 }
 function bindThought(task){
   const b = $("#noteBtn"); if(!b) return;
+  const tb = $(".topbar .wrap"); if(tb){ b.classList.remove("fab"); b.classList.add("sm","notebtn"); tb.appendChild(b); }
   b.onclick = ()=>{
     const box = openModal(`<h2>💭 What are you thinking?</h2>
       <p class="muted">Jot down what you're trying, what you've noticed, or what's confusing you. Short notes are fine — they help us understand how you work.</p>
@@ -268,7 +275,7 @@ function renderStart(){
       <h1>Welcome 👋</h1>
       <p>This activity takes about 30 minutes and has two parts. You <b>don't</b> need to know any programming language — we're interested in <b>how you think</b>, not in getting everything perfect.</p>
       <div class="steps">
-        <div class="step"><h3>Part 1 · Robot routes <span class="muted small">(about 12 min)</span></h3>Give a robot instructions to reach a target. The levels get trickier, and one of them has a bug for you to find.</div>
+        <div class="step"><h3>Part 1 · Robot routes <span class="muted small">(about 14 min)</span></h3>Program a robot to reach a target. The five levels get much harder: loops, loops inside loops, a program with bugs to fix, and finally one program that has to work for two robots at once.</div>
         <div class="step"><h3>Part 2 · Design challenge <span class="muted small">(15 min)</span></h3>Plan an app for a real client. The client will send you messages while you work, so you'll need to adapt.</div>
       </div>
       <p>💭 Whenever you like, press <b>Note a thought</b> to jot down what you're thinking. It really helps us see your reasoning.</p>
@@ -327,47 +334,60 @@ function confirmReset(){
    ================================================================ */
 const DIRS = [[0,-1],[1,0],[0,1],[-1,0]];      // N E S W
 const CMD = {
-  F:{ic:"↑", lb:"Forward", name:"Forward"},
+  F:{ic:"↑", lb:"Forward", name:"Forward one square"},
   L:{ic:"↶", lb:"Left", name:"Turn left"},
   R:{ic:"↷", lb:"Right", name:"Turn right"},
-  P:{ic:"⟳", lb:"Loop", name:"Run the Loop row"}
+  U:{ic:"⇈", lb:"To wall", name:"Forward until the next square is a wall or the edge"},
+  A:{ic:"A", lb:"Loop A", name:"Run Loop A"},
+  B:{ic:"B", lb:"Loop B", name:"Run Loop B"}
 };
+const ROWNAME = { main:"Main program", A:"Loop A", B:"Loop B" };
+/* Map key: # wall · S start · G star (goal) · D gem (must be collected before the star counts) */
 const LEVELS = [
-  { id:"L1", title:"First steps", dir:1,
-    map:[".....","...G.",".....",".....","S...."],
-    mainSlots:10, loop:false, optimal:7,
-    intro:"Get the robot to the star ★. Tap the command buttons to build a program, then press <b>Run</b>. <i>Turn left</i> and <i>Turn right</i> turn the robot on the spot, from the robot's point of view.",
-    hint:"The robot needs to go 3 squares to the right, turn to face up the screen, then go up 3 squares." },
-  { id:"L2", title:"Mind the walls", dir:0,
-    map:[".#...G",".#.#..","...#..","##.#..",".....#","S.#..."],
-    mainSlots:14, loop:false, optimal:13,
-    intro:"The robot crashes if it drives into a wall or off the edge of the grid. Plan your route before you start!",
-    hint:"There's more than one route. Trace it with your finger first and count the squares before each turn." },
-  { id:"L3", title:"The staircase", dir:0,
-    map:["....#..","...#.G#","..#..#.",".#..#..","#..#...","..#....","S#....."],
-    mainSlots:4, loop:true, loopSlots:4, optimal:5,
-    intro:"New: the <b>Loop row</b>. Commands in the Loop row run as many times as you choose. Put a <b>⟳ Loop</b> tile in your main program to run them. Your main program only has <b>4 spaces</b> now, so you'll need the loop!",
-    hint:"Look at the shape of the staircase. Which few moves take the robot up ONE step? Put those in the Loop row, then choose how many times to repeat.",
-    reflect:"How did you work out what to put in the loop?" },
-  { id:"L4", title:"Fix the bug", dir:1,
-    map:["......","...#.G","...#.#","#....#","##.###","S...##"],
-    mainSlots:3, loop:true, loopSlots:6, optimal:8, optimalEdits:1,
-    prefill:{ main:["P","F"], loop:["F","F","L","F","R"], repeat:2 },
-    intro:"<b>Debugging!</b> A colleague wrote this program, but the robot crashes. Find the bug and fix it, changing as little as you can. Tip: tap a tile to select it. New commands go in <i>after</i> the selected tile.",
-    hint:"Press Step to run one command at a time. Watch where the robot is when it goes wrong, and compare that with where it should be.",
-    reflect:"How did you find the bug? What was wrong with the original program?" }
+  { id:"L1", title:"Warm-up",
+    boards:[{ dir:0, map:[".#...G",".#D#..","...#..","##.#..",".....#","S.#..."] }],
+    cmds:["F","L","R"], slots:{main:14}, optimal:13,
+    intro:"Get the robot to the star ★, <b>collecting the gem ◆ on the way</b>. Tap the commands to build a program, then press <b>Run</b>. Turns happen on the spot, from the <i>robot's</i> point of view. The robot crashes if it hits a wall or the edge.",
+    hint:"There are two routes to the star, but only one of them passes the gem. Trace it with your finger and count the squares before each turn." },
+  { id:"L2", title:"Loops",
+    boards:[{ dir:0, map:["#######","#D...D#","#.###.#","#.###.#","#.###.#","#SG..D#","#######"] }],
+    cmds:["F","L","R","A"], slots:{main:4, A:5}, optimal:6,
+    intro:"Collect <b>all three gems</b>, then finish on the star. Your main program only has <b>4 spaces</b>, so you'll need <b>Loop A</b>. The commands in Loop A run as many times as you choose, wherever you put an <b>A</b> tile.",
+    hint:"Each side of the square uses the same moves. What does the robot do along one side and round one corner? Put that in Loop A.",
+    reflect:"What did you put in Loop A, and how did you decide how many times to repeat it?" },
+  { id:"L3", title:"Loops inside loops",
+    boards:[{ dir:0, map:["#######","#######","#######",".D.D.D.",".......",".......","S.....G"] }],
+    cmds:["F","L","R","A","B"], slots:{main:2, A:8, B:2}, optimal:8,
+    intro:"Collect all three gems and finish on the star, with only <b>2 spaces</b> in the main program. New: <b>Loop B</b>. You can put a <b>B</b> tile <i>inside</i> Loop A, which gives you a loop inside a loop.",
+    hint:"Look for a small set of moves that happens several times inside a bigger pattern. For example, 'forward three squares' could be Loop B, and Loop A could use it more than once.",
+    reflect:"How did you split the route between Loop A and Loop B?" },
+  { id:"L4", title:"Fix the bugs",
+    boards:[{ dir:1, map:["#######","######G","######.","######.","####...","##...##","S..####"] }],
+    cmds:["F","L","R","A"], slots:{main:4, A:6}, optimal:9, minEdits:5,
+    prefill:{ main:["A","L","F","F"], A:["F","F","R","F","L"], repA:2 },
+    intro:"<b>Debugging!</b> A colleague wrote this program, but it doesn't work, and <b>there may be more than one bug</b>. Fix it while changing as little as you can. Tip: tap a tile to select it. New commands go in <i>after</i> the selected tile.",
+    hint:"Press Step to run one command at a time. Each time it goes wrong, ask: where is the robot, which way is it facing, and where should it be? Fixing one bug can reveal another.",
+    reflect:"What bugs did you find, and how did you find them?" },
+  { id:"L5", title:"Two robots, one program",
+    boards:[{ dir:1, map:["#######","######G","######.","######.","###....","###.###","S...###"] },
+            { dir:1, map:["####G##","####.##","#....##","#.#####","#.#####","#.#####","S.#####"] }],
+    cmds:["F","L","R","U","A"], slots:{main:3, A:4}, optimal:5,
+    intro:"<b>Final challenge.</b> The same program controls <b>two robots</b> on two different grids, and <b>both</b> must reach their stars. The corridors are different lengths, so counting squares won't work for both. New: <b>⇈ To wall</b> moves the robot forward until the next square is a wall or the edge.",
+    hint:"Compare the two grids. The corridors are different lengths, but the route has the same shape on both: the same turns, in the same order. Which commands work whatever the length?",
+    reflect:"How did you make one program work for both grids?" }
 ];
-function parseLevel(L){
-  const h = L.map.length, w = L.map[0].length, walls = new Set(); let start, goal;
-  L.map.forEach((row,y)=>[...row].forEach((ch,x)=>{
-    if(ch==="#") walls.add(x+","+y); if(ch==="S") start={x,y}; if(ch==="G") goal={x,y};
+function parseBoard(B){
+  const h = B.map.length, w = B.map[0].length, walls = new Set(), gems = []; let start, goal;
+  B.map.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    if(ch==="#") walls.add(x+","+y); if(ch==="S") start={x,y}; if(ch==="G") goal={x,y}; if(ch==="D") gems.push(x+","+y);
   }));
-  return { w, h, walls, start, goal };
+  return { w, h, walls, gems, start, goal, dir:B.dir };
 }
 function currentLevelId(){ return LEVELS[S.t1.levelIndex] ? LEVELS[S.t1.levelIndex].id : null; }
+function levelRows(L){ return ["main"].concat(L.cmds.includes("A")?["A"]:[]).concat(L.cmds.includes("B")?["B"]:[]); }
 
 /* program state (persisted in S.t1.current so a refresh doesn't lose work) */
-let P = null, G = null, robot = null, ops = [], ptr = 0, runTimer = null, running = false, stepping = false;
+let P = null, G = [], robots = [], ops = [], ptr = 0, runTimer = null, running = false, stepping = false;
 
 function startLevel(i){
   S.t1.levelIndex = i;
@@ -377,19 +397,21 @@ function startLevel(i){
     S.t1.levels[L.id] = { startedAt:Date.now(), runs:0, stepSessions:0, steps:0, crashes:0, shortRuns:0,
       resets:0, hints:0, edits:0, skipped:false, solved:false, solvedAt:null, runsToSolve:null,
       tilesAtSolve:null, bestTiles:null, usedLoop:false, runTimes:[], reflection:"", stayedToImprove:false,
-      finalProgram:null };
+      finalProgram:null, furthestStep:0 };
   }
   const pf = L.prefill || {};
-  S.t1.current = { main:[...(pf.main||[])], loop:[...(pf.loop||[])], repeat: pf.repeat || 2 };
+  S.t1.current = { main:[...(pf.main||[])], A:[...(pf.A||[])], B:[...(pf.B||[])], repA: pf.repA || 2, repB: pf.repB || 2 };
   log("level_start", { level:L.id });
 }
 
 function renderT1(){
   const L = LEVELS[S.t1.levelIndex];
   if(!L){ S.stage="t1done"; save(); return render(); }
-  G = parseLevel(L);
-  P = { ...S.t1.current, active:"main", sel:null };
+  G = L.boards.map(parseBoard);
+  const cur = S.t1.current || {};
+  P = { main:cur.main||[], A:cur.A||[], B:cur.B||[], repA:cur.repA||2, repB:cur.repB||2, active:"main", sel:null };
   const lv = S.t1.levels[L.id];
+  const two = G.length > 1;
   $("#app").innerHTML = `
   <div class="topbar"><div class="wrap">
     <strong>Part 1 of 2 · Robot routes</strong>
@@ -404,11 +426,11 @@ function renderT1(){
     <div class="intro">${L.intro}</div>
     <div class="t1">
       <div class="panel">
-        <div class="boardbox">${boardSVG(L)}</div>
+        <div class="boardbox ${two?'two':''}">${G.map((g,b)=>`<div class="bwrap">${two?`<div class="blabel">Robot ${b+1}</div>`:""}${boardSVG(g,b)}</div>`).join("")}</div>
         <div class="row" style="margin-top:12px">
           <button class="btn good" id="runBtn">▶ Run</button>
           <button class="btn" id="stepBtn">⏯ Step</button>
-          <button class="btn ghost" id="resetBtn">⟲ Reset robot</button>
+          <button class="btn ghost" id="resetBtn">⟲ Reset</button>
           <span class="spacer"></span>
           <button class="btn ghost sm" id="hintBtn">💡 Hint</button>
           <button class="btn ghost sm" id="skipBtn">Skip level</button>
@@ -416,20 +438,16 @@ function renderT1(){
         <div class="status" id="status">Build your program, then press <b>Run</b> (all at once) or <b>Step</b> (one command at a time).</div>
       </div>
       <div class="panel">
-        <div class="prow" data-row="main" id="row-main">
-          <div class="head">Main program <span class="muted small" id="cnt-main"></span><span class="spacer"></span><button class="btn ghost sm" data-clear="main">Clear</button></div>
-          <div class="slots" id="slots-main"></div>
-        </div>
-        ${L.loop ? `
-        <div class="prow" data-row="loop" id="row-loop">
-          <div class="head">⟳ Loop row <span class="muted small" id="cnt-loop"></span><span class="spacer"></span>
-            <span class="stepper">repeat ×<button id="repMinus" aria-label="Fewer repeats">−</button><span class="n" id="repN"></span><button id="repPlus" aria-label="More repeats">+</button></span>
-            <button class="btn ghost sm" data-clear="loop">Clear</button></div>
-          <div class="slots" id="slots-loop"></div>
-        </div>` : ``}
-        <p class="small muted" id="selHelp" style="margin:4px 0 10px">Tap a row to choose where new commands go. Tap a tile to select it, then add commands after it or delete it.</p>
+        ${levelRows(L).map(row=>`
+        <div class="prow" data-row="${row}" id="row-${row}">
+          <div class="head">${row==="main"?"Main program":`<span class="tile ${row} mini">${row}</span> ${ROWNAME[row]}`} <span class="muted small" id="cnt-${row}"></span><span class="spacer"></span>
+            ${row!=="main"?`<span class="stepper">×<button data-rep="${row}" data-d="-1" aria-label="Fewer repeats">−</button><span class="n" id="rep-${row}"></span><button data-rep="${row}" data-d="1" aria-label="More repeats">+</button></span>`:""}
+            <button class="btn ghost sm" data-clear="${row}">Clear</button></div>
+          <div class="slots" id="slots-${row}"></div>
+        </div>`).join("")}
+        <p class="small muted" id="selHelp" style="margin:4px 0 10px"></p>
         <div class="palette" id="palette">
-          ${["F","L","R"].concat(L.loop?["P"]:[]).map(c=>`<button class="tile ${c}" data-cmd="${c}" aria-label="Add ${CMD[c].name}"><span class="ic">${CMD[c].ic}</span><span class="lb">${CMD[c].lb}</span></button>`).join("")}
+          ${L.cmds.map(c=>`<button class="tile ${c}" data-cmd="${c}" aria-label="Add ${CMD[c].name}" title="${CMD[c].name}"><span class="ic">${CMD[c].ic}</span><span class="lb">${CMD[c].lb}</span></button>`).join("")}
           <button class="btn ghost" id="delBtn" style="min-height:66px">⌫ Delete selected</button>
         </div>
       </div>
@@ -437,12 +455,12 @@ function renderT1(){
   </div>
   ${thoughtButton()}`;
   bindThought("t1");
-  placeRobot(true);
+  placeRobots(true);
   renderProgram();
 
   $("#runBtn").onclick = runProgram;
   $("#stepBtn").onclick = stepProgram;
-  $("#resetBtn").onclick = ()=>{ lv.resets++; log("reset_robot",{level:L.id}); resetExec(); setStatus("Robot back at the start.",""); };
+  $("#resetBtn").onclick = ()=>{ lv.resets++; log("reset_robot",{level:L.id}); resetExec(); setStatus("Back at the start.",""); };
   $("#hintBtn").onclick = ()=>{
     lv.hints++; log("hint",{level:L.id});
     const box = openModal(`<h2>💡 Hint</h2><p>${L.hint}</p><div class="row"><span class="spacer"></span><button class="btn" id="hk">OK</button></div>`,{dismissable:true});
@@ -464,77 +482,90 @@ function renderT1(){
     const row = b.dataset.clear; if(!P[row].length) return;
     P[row] = []; P.sel = null; P.active = row; edited("clear",{row});
   });
+  $$("[data-rep]").forEach(b=> b.onclick = e=>{
+    e.stopPropagation(); if(running) return;
+    const k = "rep"+b.dataset.rep, v = P[k] + (+b.dataset.d);
+    if(v<1 || v>9) return;
+    P[k] = v; edited("repeat",{row:b.dataset.rep, repeat:v});
+  });
   $$(".prow").forEach(r=> r.onclick = ()=>{ if(running) return; P.active = r.dataset.row; P.sel = null; renderProgram(); });
   $$("#palette [data-cmd]").forEach(b=> b.onclick = ()=> addCmd(b.dataset.cmd));
   $("#delBtn").onclick = delSelected;
-  if(L.loop){
-    $("#repMinus").onclick = e=>{ e.stopPropagation(); if(running||P.repeat<=1) return; P.repeat--; edited("repeat",{repeat:P.repeat}); };
-    $("#repPlus").onclick = e=>{ e.stopPropagation(); if(running||P.repeat>=9) return; P.repeat++; edited("repeat",{repeat:P.repeat}); };
-  }
 
   // clock + soft time prompt
   const tick = ()=>{
     const el = Date.now() - S.t1.startedAt;
     const c = $("#t1clock"); if(c) c.textContent = fmt(el);
-    const soft = CFG.task1SoftMinutes*60000*(DEMO?TIME_SCALE:1);
+    const soft = CFG.task1SoftMinutes*60000*TIME_SCALE;
     if(el > soft && !$("#softBanner").innerHTML){
-      $("#softBanner").innerHTML = `<div class="banner">⏰ You've been on Part 1 for a while. Finish this level if you're close, or press <b>Skip level</b> to move on. Part 2 is just as important.</div>`;
+      $("#softBanner").innerHTML = `<div class="banner">⏰ Time is nearly up for Part 1. Finish this level if you're close, or press <b>Skip level</b> to move on. Part 2 is just as important.</div>`;
       if(!S.t1.softShown){ S.t1.softShown = Date.now(); log("t1_soft_time_prompt"); }
     }
   };
   tick(); timers.push(setInterval(tick, 1000));
 }
 
-function boardSVG(L){
-  const C = 60, {w,h,walls,goal} = G;
-  let s = `<svg class="board" viewBox="-4 -4 ${w*C+8} ${h*C+8}" role="img" aria-label="Grid with robot and target">`;
+function boardSVG(g, b){
+  const C = 60, {w,h,walls,goal,gems} = g;
+  let s = `<svg class="board" viewBox="-4 -4 ${w*C+8} ${h*C+8}" role="img" aria-label="Grid ${b+1} with robot, gems and target">`;
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){
     const wall = walls.has(x+","+y);
     s += `<rect x="${x*C+1}" y="${y*C+1}" width="${C-2}" height="${C-2}" rx="7" fill="${wall?'#3b4357':'#eef1f7'}" stroke="${wall?'#2a3040':'#d6dbe6'}"/>`;
-    if(wall) s += `<path d="M${x*C+12} ${y*C+12} l36 36 M${x*C+48} ${y*C+12} l-36 36" stroke="#5a6379" stroke-width="3"/>`;
+    if(wall) s += `<path d="M${x*C+14} ${y*C+14} l32 32 M${x*C+46} ${y*C+14} l-32 32" stroke="#4d5670" stroke-width="3"/>`;
   }
+  gems.forEach(k=>{ const [x,y]=k.split(",").map(Number);
+    s += `<g id="gem-${b}-${x}-${y}" style="transition:opacity .25s"><path d="M${x*C+30} ${y*C+12} L${x*C+46} ${y*C+28} L${x*C+30} ${y*C+48} L${x*C+14} ${y*C+28} Z" fill="#12a594" stroke="#0b6f63" stroke-width="2"/></g>`; });
   s += `<text x="${goal.x*C+C/2}" y="${goal.y*C+C/2+13}" text-anchor="middle" font-size="40" fill="#f0a500">★</text>`;
-  s += `<g id="robot" style="transition:transform .32s ease"><g id="robotRot" style="transform-box:fill-box;transform-origin:50% 50%;transition:transform .32s ease">
+  s += `<g id="robot-${b}" style="transition:transform .32s ease"><g class="rrot" style="transform-box:fill-box;transform-origin:50% 50%;transition:transform .32s ease">
         <circle cx="30" cy="30" r="21" fill="#2b55d6" stroke="#fff" stroke-width="3"/>
         <path d="M30 13 L41 31 L33 29 L33 41 L27 41 L27 29 L19 31 Z" fill="#fff"/>
       </g></g>`;
   return s + `</svg>`;
 }
-function placeRobot(resetToStart){
-  const L = LEVELS[S.t1.levelIndex];
-  if(resetToStart) robot = { x:G.start.x, y:G.start.y, d:L.dir, rot:L.dir*90 };
-  const g = $("#robot"), r = $("#robotRot"); if(!g) return;
-  if(resetToStart){ g.style.transition = "none"; r.style.transition = "none"; }
-  g.style.transform = `translate(${robot.x*60}px, ${robot.y*60}px)`;
-  r.style.transform = `rotate(${robot.rot}deg)`;
-  $("#robotRot circle").setAttribute("fill", "#2b55d6");
-  if(resetToStart){ void g.getBoundingClientRect(); setTimeout(()=>{ g.style.transition=""; r.style.transition=""; }, 30); }
+function placeRobots(resetToStart){
+  if(resetToStart) robots = G.map(g=>({ x:g.start.x, y:g.start.y, d:g.dir, rot:g.dir*90, got:new Set(), done:false, moved:0 }));
+  robots.forEach((rb,b)=>{
+    const g = $("#robot-"+b); if(!g) return; const r = $(".rrot", g);
+    if(resetToStart){ g.style.transition = "none"; r.style.transition = "none"; }
+    else if(rb.moved>1){ g.style.transition = `transform ${(0.12*rb.moved+0.15).toFixed(2)}s linear`; }
+    else g.style.transition = "";
+    g.style.transform = `translate(${rb.x*60}px, ${rb.y*60}px)`;
+    r.style.transform = `rotate(${rb.rot}deg)`;
+    $("circle", g).setAttribute("fill", rb.done ? "#138a63" : "#2b55d6");
+    G[b].gems.forEach(k=>{ const el = $(`#gem-${b}-${k.replace(",","-")}`); if(el) el.style.opacity = rb.got.has(k) ? 0.12 : 1; });
+    if(resetToStart){ void g.getBoundingClientRect(); setTimeout(()=>{ g.style.transition=""; r.style.transition=""; }, 30); }
+  });
 }
+function allowedIn(row, c){ return !((row==="A" && c==="A") || (row==="B" && (c==="A"||c==="B"))); }
 function renderProgram(){
   const L = LEVELS[S.t1.levelIndex];
-  ["main","loop"].forEach(row=>{
+  levelRows(L).forEach(row=>{
     const box = $("#slots-"+row); if(!box) return;
-    const limit = row==="main" ? L.mainSlots : L.loopSlots;
+    const limit = L.slots[row];
     let h = P[row].map((c,i)=>`<button class="tile ${c} ${P.sel&&P.sel.row===row&&P.sel.idx===i?'sel':''}" data-row="${row}" data-idx="${i}" aria-label="${CMD[c].name}, position ${i+1}"><span class="ic">${CMD[c].ic}</span><span class="lb">${CMD[c].lb}</span></button>`).join("");
     for(let k=P[row].length;k<limit;k++) h += `<span class="slot"></span>`;
     box.innerHTML = h;
-    $("#cnt-"+row).textContent = `(${P[row].length}/${limit} spaces)`;
+    $("#cnt-"+row).textContent = `(${P[row].length}/${limit})`;
     $("#row-"+row).classList.toggle("active", P.active===row);
+    if(row!=="main") $("#rep-"+row).textContent = P["rep"+row];
   });
-  if($("#repN")) $("#repN").textContent = P.repeat;
   $$(".slots .tile").forEach(t=> t.onclick = e=>{
     e.stopPropagation(); if(running) return;
     const row = t.dataset.row, idx = +t.dataset.idx;
     if(P.sel && P.sel.row===row && P.sel.idx===idx) P.sel = null; else P.sel = {row, idx};
     P.active = row; renderProgram();
   });
-  const pTile = $('#palette [data-cmd="P"]'); if(pTile) pTile.disabled = (P.active==="loop");
+  $$("#palette [data-cmd]").forEach(b=> b.disabled = !allowedIn(P.active, b.dataset.cmd));
   $("#delBtn").disabled = !P.sel;
   $("#selHelp").innerHTML = P.sel
-    ? `New commands will go <b>after the highlighted tile</b> in the <b>${P.sel.row==="main"?"Main program":"Loop row"}</b>. Tap it again to unselect.`
-    : `New commands go at the <b>end</b> of the <b>${P.active==="main"?"Main program":"Loop row"}</b>. Tap a tile to select it.`;
+    ? `New commands will go <b>after the highlighted tile</b> in <b>${ROWNAME[P.sel.row]}</b>. Tap it again to unselect.`
+    : `New commands go at the <b>end</b> of <b>${ROWNAME[P.active]}</b>. Tap a row to switch, or tap a tile to select it.`;
 }
-function snapshot(){ return { main:[...P.main], loop:[...P.loop], repeat:P.repeat }; }
+function snapshot(){ return { main:[...P.main], A:[...P.A], B:[...P.B], repA:P.repA, repB:P.repB }; }
+function tilesUsed(){
+  const usesA = P.main.includes("A"), usesB = P.main.includes("B") || (usesA && P.A.includes("B"));
+  return P.main.length + (usesA?P.A.length:0) + (usesB?P.B.length:0);
+}
 function edited(kind, d){
   const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id];
   lv.edits++;
@@ -545,9 +576,9 @@ function edited(kind, d){
 }
 function addCmd(c){
   if(running) return;
-  const L = LEVELS[S.t1.levelIndex], row = P.active, limit = row==="main"?L.mainSlots:L.loopSlots;
-  if(c==="P" && row==="loop"){ toast("The Loop row can't contain another loop"); return; }
-  if(P[row].length >= limit){ toast(`The ${row==="main"?"Main program":"Loop row"} is full (${limit} spaces)`); log("row_full",{level:L.id,row}); return; }
+  const L = LEVELS[S.t1.levelIndex], row = P.active, limit = L.slots[row];
+  if(!allowedIn(row, c)){ toast(row==="A" ? "Loop A can't contain itself" : "Loop B can't contain other loops"); return; }
+  if(P[row].length >= limit){ toast(`${ROWNAME[row]} is full (${limit} spaces)`); log("row_full",{level:L.id,row}); return; }
   const pos = (P.sel && P.sel.row===row) ? P.sel.idx+1 : P[row].length;
   P[row].splice(pos, 0, c);
   P.sel = (P.sel && P.sel.row===row) ? {row, idx:pos} : null;
@@ -562,44 +593,53 @@ function delSelected(){
 }
 function compile(){
   const out = [];
+  const runB = (parents)=>{ for(let r=0;r<P.repB;r++) P.B.forEach((c,k)=> out.push({cmd:c, path:[...parents,["B",k]], loop:"B", rep:r+1})); };
+  const runA = (parents)=>{ for(let r=0;r<P.repA;r++) P.A.forEach((c,j)=>{
+    if(c==="B") runB([...parents,["A",j]]); else out.push({cmd:c, path:[...parents,["A",j]], loop:"A", rep:r+1}); }); };
   P.main.forEach((c,i)=>{
-    if(c==="P"){ for(let r=0;r<P.repeat;r++) P.loop.forEach((lc,j)=> out.push({cmd:lc,row:"loop",idx:j,mainIdx:i,rep:r+1})); }
-    else out.push({cmd:c,row:"main",idx:i});
+    if(c==="A") runA([["main",i]]); else if(c==="B") runB([["main",i]]); else out.push({cmd:c, path:[["main",i]]});
   });
   return out;
 }
 function resetExec(fromEdit){
-  if(runTimer){ clearInterval(runTimer); runTimer=null; }
+  if(runTimer){ clearTimeout(runTimer); runTimer=null; }
   running = false; stepping = false; ptr = 0; ops = [];
   $$(".tile.exec").forEach(t=>t.classList.remove("exec"));
-  placeRobot(true); setButtons();
+  placeRobots(true); setButtons();
   if(fromEdit) setStatus("Program changed, so the robot is back at the start.","");
 }
 function setButtons(){
-  ["runBtn","stepBtn","resetBtn","hintBtn","skipBtn"].forEach(id=>{ const b=$("#"+id); if(b) b.disabled = running && id!=="resetBtn" ? true : false; });
-  $$("#palette button").forEach(b=> b.style.opacity = running ? .5 : 1);
+  ["runBtn","stepBtn","hintBtn","skipBtn"].forEach(id=>{ const b=$("#"+id); if(b) b.disabled = running; });
+  $$("#palette button").forEach(b=> b.style.opacity = running ? .5 : "");
 }
 function setStatus(html, cls){ const s=$("#status"); if(!s) return; s.className = "status " + (cls||""); s.innerHTML = html; }
 function highlight(op){
   $$(".tile.exec").forEach(t=>t.classList.remove("exec"));
   if(!op) return;
-  const t = $(`.slots .tile[data-row="${op.row}"][data-idx="${op.idx}"]`); if(t) t.classList.add("exec");
-  if(op.row==="loop"){ const m = $(`.slots .tile[data-row="main"][data-idx="${op.mainIdx}"]`); if(m) m.classList.add("exec"); }
+  op.path.forEach(([row,idx])=>{ const t = $(`.slots .tile[data-row="${row}"][data-idx="${idx}"]`); if(t) t.classList.add("exec"); });
 }
 function doOp(){
   const op = ops[ptr++]; highlight(op);
-  if(op.cmd==="L"){ robot.d=(robot.d+3)%4; robot.rot-=90; }
-  else if(op.cmd==="R"){ robot.d=(robot.d+1)%4; robot.rot+=90; }
-  else if(op.cmd==="F"){
-    const nx = robot.x+DIRS[robot.d][0], ny = robot.y+DIRS[robot.d][1];
-    if(nx<0||ny<0||nx>=G.w||ny>=G.h||G.walls.has(nx+","+ny)){
-      placeRobot(false); $("#robotRot circle").setAttribute("fill","#c23b3b");
-      return { result:"crash", op, why: (nx<0||ny<0||nx>=G.w||ny>=G.h) ? "edge" : "wall" };
+  let crash = null;
+  robots.forEach((rb,b)=>{
+    rb.moved = 0;
+    if(rb.done || crash) return;
+    const g = G[b];
+    if(op.cmd==="L"){ rb.d=(rb.d+3)%4; rb.rot-=90; return; }
+    if(op.cmd==="R"){ rb.d=(rb.d+1)%4; rb.rot+=90; return; }
+    while(true){
+      const nx = rb.x+DIRS[rb.d][0], ny = rb.y+DIRS[rb.d][1];
+      const edge = nx<0||ny<0||nx>=g.w||ny>=g.h, wall = !edge && g.walls.has(nx+","+ny);
+      if(edge||wall){ if(op.cmd==="F") crash = { b, why: edge?"edge":"wall" }; break; }
+      rb.x=nx; rb.y=ny; rb.moved++;
+      const k = nx+","+ny; if(g.gems.includes(k)) rb.got.add(k);
+      if(nx===g.goal.x && ny===g.goal.y && rb.got.size===g.gems.length){ rb.done = true; break; }
+      if(op.cmd==="F") break;
     }
-    robot.x=nx; robot.y=ny;
-  }
-  placeRobot(false);
-  if(robot.x===G.goal.x && robot.y===G.goal.y) return { result:"goal", op };
+  });
+  placeRobots(false);
+  if(crash){ $(`#robot-${crash.b} circle`).setAttribute("fill","#c23b3b"); return { result:"crash", op, why:crash.why, robot:crash.b }; }
+  if(robots.every(r=>r.done)) return { result:"goal", op };
   if(ptr>=ops.length) return { result:"end", op };
   return { result:"continue", op };
 }
@@ -616,46 +656,54 @@ function runProgram(){
   if(running) return;
   if(!beginAttempt("run")) return;
   running = true; setButtons(); setStatus("Running…","");
-  runTimer = setInterval(()=>{
+  const next = ()=>{
     const r = doOp();
-    if(r.result!=="continue"){ clearInterval(runTimer); runTimer=null; running=false; setButtons(); finishAttempt(r,"run"); }
-  }, 420);
+    if(r.result!=="continue"){ runTimer=null; running=false; setButtons(); finishAttempt(r,"run"); return; }
+    const longest = Math.max(0, ...robots.map(x=>x.moved));
+    runTimer = setTimeout(next, 420 + Math.max(0,longest-1)*120);
+  };
+  runTimer = setTimeout(next, 150);
 }
 function stepProgram(){
   if(running) return;
   const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id];
   if(!stepping){ if(!beginAttempt("step")) return; stepping = true; }
   lv.steps++;
-  const r = doOp();
-  const op = r.op;
-  log("step", { level:L.id, n:ptr, cmd:op.cmd, at:{x:robot.x,y:robot.y} });
+  const r = doOp(), op = r.op;
+  log("step", { level:L.id, n:ptr, cmd:op.cmd, at:robots.map(x=>({x:x.x,y:x.y})) });
   if(r.result==="continue"){
-    setStatus(`Step ${ptr} of ${ops.length}: <b>${CMD[op.cmd].name}</b>${op.row==="loop"?` (loop, repeat ${op.rep} of ${P.repeat})`:""}. Press Step again for the next command.`,"");
+    setStatus(`Step ${ptr} of ${ops.length}: <b>${CMD[op.cmd].name}</b>${op.loop?` (Loop ${op.loop}, repeat ${op.rep} of ${P["rep"+op.loop]})`:""}. Press Step again for the next command.`,"");
   } else { stepping = false; finishAttempt(r,"step"); }
 }
 function finishAttempt(r, mode){
-  const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id];
-  log("attempt_result", { level:L.id, mode, result:r.result, why:r.why||null, atStep:ptr, of:ops.length, at:{x:robot.x,y:robot.y} });
+  const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id], two = G.length>1;
+  lv.furthestStep = Math.max(lv.furthestStep||0, ptr);
+  log("attempt_result", { level:L.id, mode, result:r.result, why:r.why||null, robot:r.robot ?? null, atStep:ptr, of:ops.length, at:robots.map(x=>({x:x.x,y:x.y})) });
+  const who = b => two ? `Robot ${b+1}` : "The robot";
   if(r.result==="crash"){
     lv.crashes++;
-    setStatus(`💥 Crash! At step ${ptr} (<b>${CMD[r.op.cmd].name}</b>) the robot would have hit ${r.why==="wall"?"a wall":"the edge of the grid"}. Press Reset robot or change your program and try again.`,"bad");
+    setStatus(`💥 Crash! At step ${ptr} (<b>${CMD[r.op.cmd].name}</b>), ${two?`robot ${r.robot+1}`:"the robot"} would have hit ${r.why==="wall"?"a wall":"the edge of the grid"}. Press Reset or change your program and try again.`,"bad");
   } else if(r.result==="end"){
     lv.shortRuns++;
-    setStatus(`The program finished, but the robot isn't on the star yet. Look at where it stopped and adjust.`,"warn");
+    const msgs = robots.map((rb,b)=>{
+      if(rb.done) return two ? `${who(b)} made it ✓` : "";
+      const g = G[b], onGoal = rb.x===g.goal.x && rb.y===g.goal.y, missing = g.gems.length - rb.got.size;
+      if(onGoal && missing) return `${who(b)} is on the star but has missed ${missing} gem${missing>1?"s":""}.`;
+      return `${who(b)} isn't on the star${missing?` and has missed ${missing} gem${missing>1?"s":""}`:""}.`;
+    }).filter(Boolean);
+    setStatus(`The program finished, but not everything is done yet. ${msgs.join(" ")}`,"warn");
   } else if(r.result==="goal"){
-    const usedLoop = P.main.includes("P");
-    const tiles = P.main.length + (usedLoop ? P.loop.length : 0);
-    const first = !lv.solved;
+    const tiles = tilesUsed(), first = !lv.solved;
     if(first){ lv.solved = true; lv.solvedAt = Date.now(); lv.runsToSolve = lv.runs; lv.tilesAtSolve = tiles; }
     lv.bestTiles = lv.bestTiles==null ? tiles : Math.min(lv.bestTiles, tiles);
-    lv.usedLoop = lv.usedLoop || usedLoop; lv.finalProgram = snapshot();
+    lv.usedLoop = lv.usedLoop || P.main.includes("A") || P.main.includes("B"); lv.finalProgram = snapshot();
     log("level_solved", { level:L.id, tiles, first, program:snapshot(), secs: Math.round((Date.now()-lv.startedAt)/1000) });
     setStatus(`⭐ You made it!`,"good");
     setTimeout(()=> solvedModal(L, lv, tiles), 450);
   }
 }
 function solvedModal(L, lv, tiles){
-  const canImprove = L.optimal && tiles > L.optimal && !L.optimalEdits;
+  const canImprove = L.optimal && tiles > L.optimal && !L.minEdits;
   const box = openModal(`<h2>⭐ Level ${S.t1.levelIndex+1} complete!</h2>
     <p>You used <b>${tiles}</b> command tile${tiles===1?"":"s"}${canImprove?`. It can be done with fewer. You can try to improve it, or move on.`:"."}</p>
     ${L.reflect ? `<label><b>${esc(L.reflect)}</b></label><textarea id="refl" placeholder="A sentence or two is plenty">${esc(lv.reflection)}</textarea>` : ""}
@@ -664,7 +712,7 @@ function solvedModal(L, lv, tiles){
       <span class="spacer"></span><button class="btn" id="next">${S.t1.levelIndex+1<LEVELS.length?"Next level →":"Finish Part 1 →"}</button>
     </div>`);
   const grab = ()=>{ const t=$("#refl",box); if(t){ lv.reflection = t.value.trim(); log("level_reflection",{level:L.id,text:lv.reflection}); } };
-  if(canImprove) $("#stay",box).onclick = ()=>{ grab(); lv.stayedToImprove = true; log("stay_to_improve",{level:L.id}); closeModal(); resetExec(); setStatus("Can you reach the star using fewer tiles?",""); };
+  if(canImprove) $("#stay",box).onclick = ()=>{ grab(); lv.stayedToImprove = true; log("stay_to_improve",{level:L.id}); closeModal(); resetExec(); setStatus("Can you do it using fewer tiles?",""); };
   $("#next",box).onclick = ()=>{ grab(); nextLevel(); };
 }
 function nextLevel(){
