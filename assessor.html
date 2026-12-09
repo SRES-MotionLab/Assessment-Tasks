@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Assessor dashboard · Problem-solving activity</title>
+<script src="config.js"></script>
+<style>
+  :root{ --bg:#f3f5f9; --panel:#fff; --ink:#1c2333; --muted:#5d6678; --line:#dde2ec; --brand:#2b55d6; --brand-soft:#e7edff;
+    --good:#138a63; --good-soft:#e3f6ef; --warn:#b8650d; --warn-soft:#fff3e2; --bad:#c23b3b; --bad-soft:#fdeaea; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  button,input,textarea,select{font:inherit;color:inherit}
+  h1,h2,h3,h4{margin:0 0 .5em;line-height:1.2} h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.02rem}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px}
+  .top{background:var(--ink);color:#fff}
+  .top .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  .muted{color:var(--muted)} .small{font-size:.86rem}
+  .btn{border:0;border-radius:9px;padding:8px 14px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer;min-height:38px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:5px 10px;min-height:32px;font-size:.88rem}
+  input[type=text],input[type=password],textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}
+  textarea{width:100%;min-height:60px}
+  .drop{border:2px dashed #b9c2d6;border-radius:12px;padding:18px;text-align:center;background:#fafbfd}
+  .drop.over{border-color:var(--brand);background:var(--brand-soft)}
+  table{border-collapse:collapse;width:100%}
+  th,td{padding:7px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:.74rem;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);font-weight:700;background:#fafbfd}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tablewrap{overflow-x:auto}
+  .cands{display:flex;gap:8px;flex-wrap:wrap}
+  .cand{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+  .cand.on{border-color:var(--brand);background:var(--brand-soft)}
+  .chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.8rem;margin:2px 4px 2px 0;background:#eef1f7;border:1px solid var(--line)}
+  .chip.yes{background:var(--good-soft);border-color:#b7e5d3;color:#0b5e43}
+  .chip.no{background:#f6f7f9;color:#8a93a5;text-decoration:line-through}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:980px){.grid2{grid-template-columns:1fr}}
+  .crit{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .bands{display:flex;gap:6px;margin:6px 0}
+  .bands button{width:44px;height:40px;border-radius:9px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer;position:relative}
+  .bands button.sug::after{content:"suggested";position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:9px;background:var(--warn);color:#fff;border-radius:4px;padding:0 3px;white-space:nowrap}
+  .bands button.on{border-color:var(--brand);background:var(--brand);color:#fff}
+  .ev{margin:4px 0 0 0;padding-left:18px;font-size:.88rem;color:#394156}
+  .quote{background:#f7f8fb;border-left:4px solid #c9d1e3;border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap}
+  .quote.empty{color:#8a93a5;font-style:italic}
+  .tl{font-size:.84rem;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .tl table td{padding:4px 8px}
+  .tag{font-size:.72rem;border-radius:5px;padding:1px 6px;background:#eef1f7;font-weight:700;white-space:nowrap}
+  .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.good{background:var(--good-soft);color:var(--good)} .tag.warn{background:var(--warn-soft);color:var(--warn)}
+  .pr{font-weight:800;border-radius:5px;padding:0 6px;color:#fff;font-size:.8rem}
+  .pr.M{background:#c23b3b}.pr.S{background:#d9822b}.pr.C{background:#2b6fd6}.pr.W{background:#6b7280}.pr.none{background:#c5cad6}
+  .sketch{max-width:100%;border:1px solid var(--line);border-radius:10px}
+  .total{font-size:1.6rem;font-weight:800}
+  .strip{width:100%;height:auto}
+  .note{background:var(--warn-soft);border:1px solid #f3d6ad;border-radius:10px;padding:10px 12px}
+  details>summary{cursor:pointer;font-weight:700}
+  @media print{
+    .noprint,.top button{display:none!important} body{background:#fff} .panel{break-inside:avoid;border-color:#bbb}
+    .tl{max-height:none;overflow:visible}
+  }
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><strong style="font-size:1.1rem">Assessor dashboard</strong><span class="muted small" style="color:#c5cbe0">Problem-solving activity · results stay in this browser</span><span class="spacer"></span>
+  <button class="btn ghost sm" id="exportCsv">⬇ Export CSV</button><button class="btn ghost sm" id="printBtn">🖨 Print / PDF</button></div></div>
+<div class="wrap">
+
+  <div class="panel noprint" id="loadPanel">
+    <div class="grid2">
+      <div>
+        <h2>1 · Load results files</h2>
+        <div class="drop" id="drop">Drag the candidates' <b>results_….json</b> files here, or
+          <label class="btn sm" style="display:inline-block;margin-left:6px">choose files<input type="file" id="files" accept=".json,application/json" multiple hidden></label></div>
+        <p class="small muted">You can load several at once. Loading a newer file for the same candidate replaces the older one.</p>
+      </div>
+      <div>
+        <h2>…or fetch from the results sheet</h2>
+        <div id="sheetBox"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="demoData">Load sample candidates (demo)</button><button class="btn ghost sm" id="clearAll">Clear everything</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="overview"></div>
+  <div id="detail"></div>
+
+  <details class="panel" id="rubricRef">
+    <summary>Rubric: what each band looks like</summary>
+    <div id="rubricTable" style="margin-top:10px"></div>
+  </details>
+</div>
+
+<script>
+"use strict";
+const CFG = Object.assign({ endpoint:"", messageMinutes:[2,5,8,11], task3Minutes:15 }, window.ASSESSMENT_CONFIG||{});
+const KEY = "tlevel-dashboard-v1";
+let D = (()=>{ try{ return JSON.parse(localStorage.getItem(KEY)) || {cands:{}, scores:{}, sel:null}; }catch(e){ return {cands:{}, scores:{}, sel:null}; } })();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){ alert("This browser couldn't store all the results (storage full). They're still shown until you close the page."); } }
+const $ = (s,r=document)=>r.querySelector(s), $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => (String(s||"").trim().match(/\S+/g)||[]).length;
+const mmss = ms => { if(ms==null||isNaN(ms)) return "–"; ms=Math.max(0,ms); const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+const keyOf = c => (c.session ? c.session+" · " : "") + c.candidateId;
+
+/* ================================================================
+   Criteria & rubric
+   ================================================================ */
+const CRITERIA = [
+  { id:"decomp", short:"Decomp", name:"Breaking problems down & spotting patterns", part:"Part 1, levels 1–3",
+    bands:["Did not complete the early levels, even with hints.","Completed the simple routes but could not find a repeating pattern for the staircase.","Used a loop to solve the staircase.","Solved the staircase with an efficient loop quickly, with few attempts on the earlier levels and evidence of planning first."] },
+  { id:"debug", short:"Debug", name:"Testing & debugging", part:"Part 1, level 4",
+    bands:["Did not find the bug.","Got there mostly by trial and error (many runs or edits), or made partial progress using Step.","Fixed the bug with a reasonable number of attempts.","Found and fixed the bug with very few changes and attempts, and could explain what was wrong."] },
+  { id:"question", short:"Questions", name:"Asking clarifying questions", part:"Part 2",
+    bands:["No questions for the client.","One or two general questions.","Three or more relevant questions.","Five or more questions covering several areas (users, rules, scale, constraints) that would change the design."] },
+  { id:"priority", short:"Priorities", name:"Prioritising & thinking about users", part:"Part 2",
+    bands:["Few or no features, no priorities.","Some features listed, little prioritisation.","A sensible feature list, mostly prioritised, with some user needs considered.","A well-prioritised list using the full range (Must → Won't), covering clashes, training, no-shows and accessibility."] },
+  { id:"adapt", short:"Adapt", name:"Adapting to change", part:"Part 2, client messages",
+    bands:["Ignored messages or did not change the plan.","Replied to some messages, with little change to the plan.","Replied thoughtfully to most messages and updated the plan for several.","Responded to every change and updated the plan each time, including re-prioritising after the budget cut."] },
+  { id:"comms", short:"Reasoning", name:"Explaining reasoning", part:"Both parts, reflections and notes",
+    bands:["Very little written explanation.","Short answers that say what, but not why.","Clear answers with some justification.","Clear, reflective explanations that justify decisions (\"because…\") and show self-awareness about what was hard."] }
+];
+const THEMES = [
+  { id:"users", name:"User roles", re:/student|staff|supervis|technician|admin|lecturer|\brole|who can|teacher/i },
+  { id:"clash", name:"Double bookings", re:/double|clash|conflict|overlap|same time|already booked|two (people|students)|time ?slot/i },
+  { id:"noshow", name:"No-shows / cancelling", re:/no.?show|turn up|cancel|release|check.?in|time.?out|penal|ban\b|strike|late/i },
+  { id:"training", name:"Training / supervision", re:/supervis|train|qualif|certif|induct|approv|permission|safety/i },
+  { id:"access", name:"Accessibility", re:/accessib|screen.?reader|colou?r.?blind|contrast|font|text size|alt.?text|keyboard|voice|dyslex|read aloud|icons?\b/i },
+  { id:"notify", name:"Notifications", re:/notif|remind|e-?mail|alert|text message|push/i },
+  { id:"security", name:"Login & data", re:/log.?in|sign.?in|password|account|secur|privacy|gdpr|data protection|student id|id card|registration number/i },
+  { id:"kit", name:"Equipment status", re:/broken|repair|maintenan|fault|report|damage|out of order|availab/i }
+];
+
+/* ================================================================
+   Analysis of one candidate
+   ================================================================ */
+function analyse(S){
+  const A = { id:S.candidateId, session:S.session||"", raw:S };
+  const ev = S.events || [];
+  const t0 = S.startedAt || (ev[0]&&ev[0].t) || 0;
+  A.t0 = t0;
+  A.totalMs = (S.finishedAt || (ev.length?ev[ev.length-1].t:t0)) - t0;
+  A.finished = S.stage==="end";
+  A.pageHidden = ev.filter(e=>e.type==="page_hidden").length;
+
+  /* ---------- Part 1 ---------- */
+  const lvIds = ["L1","L2","L3","L4"];
+  const lvStartEv = id => ev.find(e=>e.type==="level_start"&&e.d.level===id);
+  const lvEndEv = id => ev.find(e=>(e.type==="level_end"||e.type==="skip_level")&&e.d.level===id);
+  A.levels = lvIds.map(id=>{
+    const L = (S.t1&&S.t1.levels&&S.t1.levels[id]) || null;
+    if(!L) return { id, reached:false };
+    const end = lvEndEv(id) ? lvEndEv(id).t : (S.t1.endedAt || null);
+    const rt = L.runTimes||[];
+    const gaps = rt.map((t,i)=> t - (i ? rt[i-1] : L.startedAt));
+    const quick = gaps.slice(1).filter(g=>g<10000).length;
+    return { id, reached:true, solved:L.solved, skipped:L.skipped, runs:L.runs, runsToSolve:L.runsToSolve,
+      crashes:L.crashes, shortRuns:L.shortRuns, steps:L.steps, stepSessions:L.stepSessions, hints:L.hints, edits:L.edits,
+      tiles:L.tilesAtSolve, best:L.bestTiles, usedLoop:L.usedLoop, reflection:L.reflection||"",
+      secsToSolve: L.solvedAt ? (L.solvedAt-L.startedAt) : null, secsOnLevel: end ? end-L.startedAt : null,
+      meanThink: gaps.length ? gaps.reduce((a,b)=>a+b,0)/gaps.length : null, quickRetries: quick,
+      stayed:L.stayedToImprove, program:L.finalProgram };
+  });
+  const lv = Object.fromEntries(A.levels.map(l=>[l.id,l]));
+  A.lv = lv;
+  A.t1 = { solved:A.levels.filter(l=>l.solved).length, runs:A.levels.reduce((a,l)=>a+(l.runs||0),0),
+    crashes:A.levels.reduce((a,l)=>a+(l.crashes||0),0), hints:A.levels.reduce((a,l)=>a+(l.hints||0),0),
+    skips:A.levels.filter(l=>l.skipped).length, usedStep:A.levels.some(l=>l.stepSessions>0),
+    reflection:(S.t1&&S.t1.reflection)||"", confidence:S.t1?S.t1.confidence:null,
+    ms: S.t1 && S.t1.startedAt ? ((S.t1.endedAt||Date.now()) - S.t1.startedAt) : null };
+
+  /* ---------- Part 2 ---------- */
+  const t3 = S.t3 || {};
+  const T3 = t3.startedAt || null;
+  const q = t3.questions||[], f = t3.features||[], r = t3.risks||[];
+  A.t3 = { questions:q, features:f, risks:r, sketch:t3.sketch||null, final:t3.final||null, early:!!t3.finishedEarly,
+    ms: T3 ? ((t3.endedAt||Date.now())-T3) : null };
+  A.t3.prioritised = f.length ? f.filter(x=>x.priority).length / f.length : 0;
+  A.t3.prioLevels = new Set(f.map(x=>x.priority).filter(Boolean)).size;
+  A.t3.prioCounts = {M:0,S:0,C:0,W:0}; f.forEach(x=>{ if(x.priority) A.t3.prioCounts[x.priority]++; });
+
+  // messages: reply + plan changes between this message and the next one (or the end)
+  const planTypes = new Set(["item_add","item_edit","item_delete","priority","sketch_update"]);
+  const shown = (t3.shown||[]);
+  A.msgs = ["m1","m2","m3","m4"].map((id,i)=>{
+    const s = shown.find(x=>x.id===id);
+    if(!s) return { id, shown:false };
+    const rep = (t3.replies||{})[id];
+    const nextShown = shown.find(x=>x.id===["m1","m2","m3","m4"][i+1]);
+    const until = nextShown ? nextShown.t : (t3.endedAt || Infinity);
+    const changes = ev.filter(e=> planTypes.has(e.type) && e.t > s.t && e.t <= until);
+    const prioChanges = changes.filter(e=> e.type==="priority" || e.type==="item_delete").length;
+    const replyWords = rep ? words(rep.text) : 0;
+    const changed = id==="m4" ? prioChanges>0 : changes.filter(e=>e.type!=="sketch_update").length>0;
+    return { id, shown:true, reply: rep ? rep.text : "", replyWords, secs: rep?rep.secs:null, changes:changes.length, prioChanges, changed,
+      adapted: replyWords>=8 && changed };
+  });
+
+  // themes covered across all Part 2 text
+  const allText = [...q,...f,...r].map(x=>x.text).join("\n") + "\n" + Object.values(t3.replies||{}).map(x=>x.text).join("\n") + "\n" + Object.values(t3.final||{}).filter(v=>typeof v==="string").join("\n");
+  const qText = q.map(x=>x.text).join("\n");
+  A.themes = THEMES.map(t=>({ ...t, hit: t.re.test(allText) }));
+  A.qThemes = THEMES.filter(t=>t.re.test(qText)).length;
+
+  // writing / reasoning
+  const reflections = [lv.L3&&lv.L3.reflection, lv.L4&&lv.L4.reflection, A.t1.reflection,
+    ...A.msgs.map(m=>m.reply||""), ...(t3.final?[t3.final.buildFirst,t3.final.changedMost,t3.final.anotherHour]:[])];
+  A.notes = S.notes || [];
+  A.writtenWords = reflections.reduce((a,x)=>a+words(x),0) + A.notes.reduce((a,n)=>a+words(n.text),0);
+  A.justified = !!(t3.final && /\bbecause\b|\bso that\b|\bso\b|\bsince\b|\bas it\b|\bas this\b|\bthis means\b|\bwithout (it|this)\b/i.test(t3.final.buildFirst||""));
+
+  A.sug = suggest(A);
+  return A;
+}
+
+function suggest(A){
+  const s = {}, ev = {};
+  const {L1,L2,L3,L4} = A.lv;
+  // decomposition
+  ev.decomp = [];
+  if(L3&&L3.solved){ ev.decomp.push(`Staircase solved with a loop: ${L3.best} tiles (best possible 5), ${L3.runsToSolve} attempt(s), ${mmss(L3.secsToSolve)}.`); }
+  else if(L3&&L3.reached) ev.decomp.push(`Staircase ${L3.skipped?"skipped":"not solved"} after ${L3.runs} attempt(s).`);
+  else ev.decomp.push("Did not reach the staircase level.");
+  if(L2&&L2.solved) ev.decomp.push(`Walls level solved in ${L2.runsToSolve} attempt(s), ${L2.crashes} crash(es).`);
+  if(L1&&L1.solved) ev.decomp.push(`First level solved in ${L1.runsToSolve} attempt(s).`);
+  const hints123 = [L1,L2,L3].reduce((a,l)=>a+((l&&l.hints)||0),0); if(hints123) ev.decomp.push(`Used ${hints123} hint(s) on levels 1–3.`);
+  s.decomp = (L3&&L3.solved && L3.best<=6 && L3.runsToSolve<=3 && !L3.hints && L2&&L2.solved && L2.runsToSolve<=3) ? 4 : (L3&&L3.solved && L3.runsToSolve<=4 && !L3.hints) ? 3 : ((L3&&L3.solved) || (L1&&L1.solved && L2&&L2.solved)) ? 2 : 1;
+
+  // debugging
+  ev.debug = [];
+  if(L4&&L4.reached){
+    ev.debug.push(L4.solved ? `Bug fixed in ${L4.runsToSolve} attempt(s) with ${L4.edits} edit(s) (minimum is 1), ${mmss(L4.secsToSolve)}.` : `Bug ${L4.skipped?"skipped":"not fixed"}: ${L4.runs} attempt(s), ${L4.edits} edit(s).`);
+    ev.debug.push(L4.stepSessions ? `Used Step mode ${L4.stepSessions} time(s) (${L4.steps} steps) to trace the program.` : "Did not use Step mode on this level.");
+    if(L4.quickRetries>=3) ev.debug.push(`${L4.quickRetries} quick retries (under 10 seconds apart), which suggests some trial and error.`);
+  } else ev.debug.push("Did not reach the debugging level.");
+  s.debug = !(L4&&L4.reached) ? 1 : L4.solved ? ((L4.edits<=2 && L4.runsToSolve<=3) ? 4 : (L4.edits<=4 && L4.runsToSolve<=4) ? 3 : 2) : (L4.stepSessions ? 2 : 1);
+
+  // questions
+  const nq = A.t3.questions.length;
+  ev.question = [`${nq} question(s) for the client, touching ${A.qThemes} theme area(s).`];
+  s.question = (nq>=5 && A.qThemes>=3) ? 4 : nq>=3 ? 3 : nq>=1 ? 2 : 1;
+
+  // prioritisation
+  const nf = A.t3.features.length, pc = A.t3.prioCounts, hits = A.themes.filter(t=>t.hit).length;
+  ev.priority = [`${nf} feature(s); ${Math.round(A.t3.prioritised*100)}% given a priority (Must ${pc.M} · Should ${pc.S} · Could ${pc.C} · Won't ${pc.W}).`,
+    `${A.t3.risks.length} risk(s) or edge case(s) listed.`,
+    `Themes covered: ${A.themes.filter(t=>t.hit).map(t=>t.name).join(", ") || "none detected"}.`];
+  s.priority = (nf>=5 && A.t3.prioritised>=.8 && A.t3.prioLevels>=2 && hits>=4) ? 4 : (nf>=4 && A.t3.prioritised>=.5 && hits>=3) ? 3 : nf>=2 ? 2 : 1;
+
+  // adapting
+  const pts = A.msgs.reduce((a,m)=> a + (m.changed?1:0) + (m.replyWords>=8?1:0), 0);
+  ev.adapt = A.msgs.map((m,i)=> !m.shown ? `Message ${i+1}: not reached.` :
+    `Message ${i+1}: reply ${m.replyWords} words; ${m.changes} plan change(s) afterwards${m.id==="m4"?` (${m.prioChanges} re-prioritisation/removal)`:""} ${m.changed?" · plan updated ✓":" · plan not updated"}`);
+  ev.adapt.push(`Score ${pts}/8: one point per message for updating the plan, one for a considered reply (8+ words).`);
+  s.adapt = pts>=7 ? 4 : pts>=5 ? 3 : pts>=2 ? 2 : 1;
+
+  // communication
+  ev.comms = [`${A.writtenWords} words written across reflections, replies and notes.`,
+    `${A.notes.length} "thought" note(s) made while working.`,
+    A.justified ? `The "build first" answer gives a reason.` : `The "build first" answer doesn't clearly give a reason.`];
+  s.comms = (A.justified && A.writtenWords>=150) ? 4 : A.writtenWords>=80 ? 3 : A.writtenWords>=30 ? 2 : 1;
+  return { s, ev };
+}
+
+/* ================================================================
+   Loading data
+   ================================================================ */
+function addCandidate(S, src){
+  if(!S || S.app!=="tlevel-problem-solving" || !S.candidateId){ return false; }
+  const k = keyOf(S), cur = D.cands[k];
+  const lastT = x => (x.events&&x.events.length) ? x.events[x.events.length-1].t : 0;
+  if(cur && lastT(cur) > lastT(S)) return "older";
+  D.cands[k] = S; if(!D.sel) D.sel = k;
+  return true;
+}
+async function loadFiles(list){
+  let ok=0, bad=0, older=0;
+  for(const f of list){
+    try{ const r = addCandidate(JSON.parse(await f.text())); if(r===true) ok++; else if(r==="older") older++; else bad++; }catch(e){ bad++; }
+  }
+  save(); renderAll();
+  alert(`Loaded ${ok} file(s).` + (older?` ${older} skipped because a newer copy was already loaded.`:"") + (bad?` ${bad} file(s) weren't results files.`:""));
+}
+const drop = $("#drop");
+["dragover","dragenter"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop", e=> loadFiles([...e.dataTransfer.files]));
+$("#files").addEventListener("change", e=>{ loadFiles([...e.target.files]); e.target.value=""; });
+$("#clearAll").onclick = ()=>{ if(confirm("Remove all loaded results and your scores from this browser? Export a CSV first if you need it.")){ D={cands:{},scores:{},sel:null}; save(); renderAll(); } };
+$("#demoData").onclick = async ()=>{
+  try{
+    const idx = await (await fetch("samples/index.json")).json();
+    for(const f of idx) addCandidate(await (await fetch("samples/"+f)).json());
+    save(); renderAll();
+  }catch(e){ alert("Couldn't load the sample files. They load when the site is hosted (e.g. on GitHub Pages), not when assessor.html is opened straight from your computer."); }
+};
+function renderSheetBox(){
+  const box = $("#sheetBox");
+  if(!CFG.endpoint){ box.innerHTML = `<p class="small muted">Live collection isn't set up. To collect results automatically in a Google Sheet, follow "Live collection" in the README and add the web app URL to <code>config.js</code>.</p>`; return; }
+  box.innerHTML = `<div class="row"><input type="password" id="akey" placeholder="Assessor key" value="${esc(sessionStorage.getItem("akey")||"")}">
+    <input type="text" id="asess" placeholder="Session code (optional)"><button class="btn sm" id="fetchSheet">Fetch latest results</button></div>
+    <p class="small muted" id="sheetMsg">Fetches the newest results for each candidate. Use it during the session to watch progress.</p>`;
+  $("#fetchSheet").onclick = async ()=>{
+    const key = $("#akey").value.trim(); sessionStorage.setItem("akey", key);
+    $("#sheetMsg").textContent = "Fetching…";
+    try{
+      const u = new URL(CFG.endpoint); u.searchParams.set("key", key); const sess=$("#asess").value.trim(); if(sess) u.searchParams.set("session", sess);
+      const res = await (await fetch(u.toString())).json();
+      if(!res.ok) throw new Error(res.error||"Refused");
+      let n=0; (res.records||[]).forEach(r=>{ if(addCandidate(r.data)===true) n++; });
+      save(); renderAll(); $("#sheetMsg").textContent = `Loaded ${n} candidate record(s) at ${new Date().toLocaleTimeString()}.`;
+    }catch(e){ $("#sheetMsg").textContent = "Couldn't fetch: " + e.message + ". Check the assessor key and the web app URL."; }
+  };
+}
+
+/* ================================================================
+   Rendering
+   ================================================================ */
+function scoresFor(k){ return D.scores[k] || (D.scores[k] = { bands:{}, notes:"", decision:"" }); }
+function finalBand(k, A, c){ const sc = scoresFor(k).bands[c]; return sc!=null ? sc : null; }
+function renderAll(){ renderSheetBox(); renderOverview(); renderDetail(); renderRubric(); }
+
+function renderOverview(){
+  const keys = Object.keys(D.cands).sort();
+  const box = $("#overview");
+  if(!keys.length){ box.innerHTML = `<h2>Overview</h2><p class="muted">No results loaded yet. At the end of the session, download the results file from each device (or fetch from the sheet) and load them above.</p>`; return; }
+  const As = keys.map(k=>[k, analyse(D.cands[k])]);
+  box.innerHTML = `<div class="row"><h2 style="margin:0">Overview · ${keys.length} candidate(s)</h2><span class="spacer"></span><span class="small muted">Suggested bands come from the logged actions. They're a starting point; your judgement decides.</span></div>
+  <div class="tablewrap" style="margin-top:10px"><table>
+    <thead><tr><th>Candidate</th><th class="num">Levels solved</th><th class="num">Runs</th><th class="num">Crashes</th><th class="num">Bug-fix edits</th>
+      <th class="num">Questions</th><th class="num">Features</th><th class="num" title="Messages after which they updated their plan">Plan updated</th><th class="num">Words</th>
+      ${CRITERIA.map(c=>`<th class="num" title="${esc(c.name)}">${esc(c.short)}</th>`).join("")}<th class="num">Total</th><th>Decision</th></tr></thead>
+    <tbody>${As.map(([k,A])=>{
+      const sc = scoresFor(k); let tot=0, allSet=true;
+      const cells = CRITERIA.map(c=>{ const v = sc.bands[c.id]; if(v==null){ allSet=false; tot+=A.sug.s[c.id]; return `<td class="num muted" title="suggested">${A.sug.s[c.id]}*</td>`; } tot+=v; return `<td class="num"><b>${v}</b></td>`; }).join("");
+      const L4 = A.lv.L4||{};
+      return `<tr style="cursor:pointer" data-k="${esc(k)}">
+        <td><b>${esc(A.id)}</b>${A.session?` <span class="small muted">${esc(A.session)}</span>`:""}<div>${A.finished?'<span class="tag good">finished</span>':`<span class="tag warn">${esc(stageName(A.raw.stage))}</span>`}${A.pageHidden?` <span class="tag bad" title="Times the candidate left the page">left page ×${A.pageHidden}</span>`:""}</div></td>
+        <td class="num">${A.t1.solved}/4${A.t1.skips?` <span class="small muted">(${A.t1.skips} skipped)</span>`:""}</td>
+        <td class="num">${A.t1.runs}</td><td class="num">${A.t1.crashes}</td>
+        <td class="num">${L4.solved?L4.edits:"–"}</td>
+        <td class="num">${A.t3.questions.length}</td><td class="num">${A.t3.features.length}</td>
+        <td class="num">${A.msgs.filter(m=>m.changed).length}/4</td><td class="num">${A.writtenWords}</td>
+        ${cells}<td class="num"><b>${tot}</b>${allSet?"":"*"} <span class="small muted">/24</span></td>
+        <td>${esc(sc.decision||"")}</td></tr>`;
+    }).join("")}</tbody></table></div>
+    <p class="small muted">* = suggested band, not yet confirmed by an assessor. Click a row to open that candidate.</p>`;
+  $$("#overview tbody tr").forEach(tr=> tr.onclick = ()=>{ D.sel = tr.dataset.k; save(); renderDetail(); $("#detail").scrollIntoView({behavior:"smooth"}); });
+}
+function stageName(s){ return ({start:"not started",t1:"in Part 1",t1done:"between parts",t3:"in Part 2",end:"finished"})[s]||s; }
+
+function renderDetail(){
+  const box = $("#detail"), keys = Object.keys(D.cands).sort();
+  if(!keys.length){ box.innerHTML=""; return; }
+  if(!D.sel || !D.cands[D.sel]) D.sel = keys[0];
+  const k = D.sel, A = analyse(D.cands[k]), sc = scoresFor(k);
+  box.innerHTML = `
+  <div class="panel noprint"><div class="cands">${keys.map(x=>`<button class="cand ${x===k?'on':''}" data-k="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>
+
+  <div class="panel">
+    <div class="row"><h2 style="margin:0">Candidate ${esc(A.id)}</h2>${A.session?`<span class="chip">${esc(A.session)}</span>`:""}
+      <span class="chip">Total time ${mmss(A.totalMs)}</span><span class="chip">Part 1 ${mmss(A.t1.ms)}</span><span class="chip">Part 2 ${mmss(A.t3.ms)}${A.t3.early?" (finished early)":""}</span>
+      ${A.pageHidden?`<span class="chip" style="background:var(--bad-soft)">Left the page ${A.pageHidden}×</span>`:""}
+      ${A.raw.demo?`<span class="chip" style="background:var(--warn-soft)">demo mode run</span>`:""}</div>
+    ${stripSVG(A)}
+  </div>
+
+  <div class="panel">
+    <div class="row"><h2 style="margin:0">Scoring</h2><span class="spacer"></span><span class="total" id="tot"></span><span class="muted">/ 24</span></div>
+    <p class="small muted">Tap a band to confirm or change it. The orange label shows the suggested band, worked out from the evidence listed.</p>
+    ${CRITERIA.map(c=>`<div class="crit">
+      <div class="row"><b>${esc(c.name)}</b><span class="small muted">${esc(c.part)}</span></div>
+      <div class="bands" data-c="${c.id}">${[1,2,3,4].map(n=>`<button class="${A.sug.s[c.id]===n?'sug':''} ${sc.bands[c.id]===n?'on':''}" data-n="${n}" title="${esc(c.bands[n-1])}">${n}</button>`).join("")}</div>
+      <ul class="ev">${A.sug.ev[c.id].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    </div>`).join("")}
+    <div class="grid2">
+      <div><b>Assessor notes</b><textarea id="anotes" placeholder="Observations, things to follow up at interview…">${esc(sc.notes)}</textarea></div>
+      <div><b>Decision</b><div class="row" style="margin-top:6px" id="dec">${["Offer placement","Shortlist / interview","Not this time"].map(d=>`<button class="btn ${sc.decision===d?'':'ghost'} sm" data-d="${esc(d)}">${esc(d)}</button>`).join("")}</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Part 1 · Robot routes</h2>
+    <div class="tablewrap"><table><thead><tr><th>Level</th><th>Outcome</th><th class="num">Time</th><th class="num">Attempts</th><th class="num">Crashes</th><th class="num">Stopped short</th><th class="num">Step uses</th><th class="num">Hints</th><th class="num">Edits</th><th class="num">Tiles (best possible)</th><th class="num">Avg. think time</th></tr></thead>
+    <tbody>${A.levels.map((l,i)=>{ const opt=[7,13,5,8][i]; return !l.reached ? `<tr><td>${l.id}</td><td colspan="10" class="muted">not reached</td></tr>` : `<tr>
+      <td><b>${l.id}</b></td><td>${l.solved?'<span class="tag good">solved</span>':l.skipped?'<span class="tag warn">skipped</span>':'<span class="tag bad">not solved</span>'}${l.stayed?' <span class="tag">tried to improve</span>':""}</td>
+      <td class="num">${mmss(l.secsToSolve ?? l.secsOnLevel)}</td><td class="num">${l.runs}${l.solved?` <span class="small muted">(${l.runsToSolve} to solve)</span>`:""}</td>
+      <td class="num">${l.crashes}</td><td class="num">${l.shortRuns}</td><td class="num">${l.stepSessions}</td><td class="num">${l.hints}</td><td class="num">${l.edits}</td>
+      <td class="num">${l.best!=null?l.best:"–"} <span class="small muted">(${opt})</span></td><td class="num">${l.meanThink!=null?Math.round(l.meanThink/1000)+"s":"–"}</td></tr>`; }).join("")}</tbody></table></div>
+    <p class="small muted">"Avg. think time" is the average time between attempts. Very short times with many attempts suggest trial and error; longer times suggest planning. For level 4, the bug can be fixed with a single added tile.</p>
+    <div class="grid2" style="margin-top:8px">
+      <div><b>Staircase: how they found the loop</b>${quote(A.lv.L3&&A.lv.L3.reflection)}</div>
+      <div><b>Bug fix: how they found the bug</b>${quote(A.lv.L4&&A.lv.L4.reflection)}</div>
+      <div><b>Hardest part and what they did when stuck</b>${quote(A.t1.reflection)}</div>
+      <div><b>Confidence</b><div class="quote">${A.t1.confidence ? A.t1.confidence+" / 5" : "–"}</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Part 2 · Design challenge</h2>
+    <div>${A.themes.map(t=>`<span class="chip ${t.hit?'yes':'no'}">${esc(t.name)}</span>`).join("")}</div>
+    <p class="small muted">Theme chips are based on keywords found anywhere in their Part 2 writing. Check the wording itself.</p>
+    <div class="grid2">
+      <div><h3>❓ Questions (${A.t3.questions.length})</h3>${listHTML(A.t3.questions)}
+           <h3 style="margin-top:14px">⚠️ Risks & edge cases (${A.t3.risks.length})</h3>${listHTML(A.t3.risks)}</div>
+      <div><h3>🧩 Features (${A.t3.features.length})</h3>${listHTML(A.t3.features, true)}
+           <h3 style="margin-top:14px">✏️ Sketch</h3>${A.t3.sketch?`<img class="sketch" src="${A.t3.sketch}" alt="Candidate's sketch">`:`<p class="muted">No sketch.</p>`}</div>
+    </div>
+    <h3 style="margin-top:14px">📩 Client messages</h3>
+    <table><thead><tr><th style="width:110px">Message</th><th>Their reply</th><th class="num">Reply time</th><th class="num">Plan changes after</th><th>Plan updated?</th></tr></thead>
+      <tbody>${A.msgs.map((m,i)=>`<tr><td><b>${i+1}</b> <span class="small muted">${["supervisors","double booking","accessibility","budget cut"][i]}</span></td>
+        <td>${m.shown ? (m.reply?esc(m.reply):'<i class="muted">(no reply)</i>') : '<i class="muted">not reached</i>'}</td>
+        <td class="num">${m.secs!=null?m.secs+"s":"–"}</td><td class="num">${m.shown?m.changes+(m.id==="m4"?` <span class="small muted">(${m.prioChanges} re-prioritised)</span>`:""):"–"}</td>
+        <td>${!m.shown?"–":m.changed?'<span class="tag good">yes</span>':'<span class="tag warn">no</span>'}</td></tr>`).join("")}</tbody></table>
+    <div class="grid2" style="margin-top:12px">
+      <div><b>What they'd build first, and why</b>${quote(A.t3.final&&A.t3.final.buildFirst)}</div>
+      <div><b>Which message changed the plan most</b>${quote(A.t3.final&&A.t3.final.changedMost)}</div>
+      <div><b>With another hour…</b>${quote(A.t3.final&&A.t3.final.anotherHour)}</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>💭 Thought notes (${A.notes.length})</h2>
+    ${A.notes.length ? A.notes.map(n=>`<div class="quote"><span class="tag">${n.task==="t1"?"Part 1 · "+esc(n.level||""):"Part 2 · min "+esc(n.minute)}</span> ${esc(n.text)}</div>`).join("") : `<p class="muted">No notes.</p>`}
+  </div>
+
+  <details class="panel">
+    <summary>Full activity log (${(A.raw.events||[]).length} events)</summary>
+    <div class="tl" style="margin-top:10px"><table><tbody>${(A.raw.events||[]).map(e=>`<tr><td class="num" style="width:60px">${mmss(e.t-A.t0)}</td><td style="width:150px"><span class="tag ${tagCls(e)}">${esc(e.type)}</span></td><td>${esc(describe(e))}</td></tr>`).join("")}</tbody></table></div>
+  </details>`;
+
+  $$("#detail .cand").forEach(b=> b.onclick = ()=>{ D.sel=b.dataset.k; save(); renderDetail(); });
+  $$("#detail .bands").forEach(g=> $$("button",g).forEach(b=> b.onclick = ()=>{
+    const c = g.dataset.c, n = +b.dataset.n; sc.bands[c] = (sc.bands[c]===n) ? undefined : n; if(sc.bands[c]===undefined) delete sc.bands[c];
+    save(); renderDetail(); renderOverview();
+  }));
+  $("#anotes").addEventListener("input", e=>{ sc.notes = e.target.value; save(); });
+  $("#anotes").addEventListener("change", renderOverview);
+  $$("#dec button").forEach(b=> b.onclick = ()=>{ sc.decision = sc.decision===b.dataset.d ? "" : b.dataset.d; save(); renderDetail(); renderOverview(); });
+  const tot = CRITERIA.reduce((a,c)=> a + (sc.bands[c.id]!=null ? sc.bands[c.id] : A.sug.s[c.id]), 0);
+  const all = CRITERIA.every(c=>sc.bands[c.id]!=null);
+  $("#tot").innerHTML = tot + (all?"":`<span class="small muted" style="font-weight:400"> (includes suggested)</span>`);
+}
+function quote(t){ return t ? `<div class="quote">${esc(t)}</div>` : `<div class="quote empty">No answer</div>`; }
+function listHTML(items, prio){
+  if(!items.length) return `<p class="muted">None.</p>`;
+  return `<ol style="margin:0;padding-left:20px">${items.map(it=>`<li style="margin:3px 0">${prio?`<span class="pr ${it.priority||'none'}">${it.priority||"?"}</span> `:""}${esc(it.text)} <span class="small muted">(min ${it.minute ?? "?"})${it.edited?" · edited":""}</span></li>`).join("")}</ol>`;
+}
+function tagCls(e){ return /crash|skip|hidden/.test(e.type) || (e.type==="attempt_result" && e.d.result==="crash") ? "bad" : /solved|reply|final|note|reflection/.test(e.type) || (e.type==="attempt_result"&&e.d.result==="goal") ? "good" : /hint|message_shown|soft/.test(e.type) ? "warn" : ""; }
+const CMDN = {F:"Fwd",L:"Left",R:"Right",P:"Loop"};
+function prog(p){ if(!p) return ""; return `Main [${p.main.map(c=>CMDN[c]).join(", ")}]` + (p.loop&&p.loop.length?` · Loop ×${p.repeat} [${p.loop.map(c=>CMDN[c]).join(", ")}]`:""); }
+function describe(e){
+  const d = e.d||{};
+  switch(e.type){
+    case "level_start": return `Started ${d.level}`;
+    case "edit": return `${d.level}: ${d.kind}${d.cmd?" "+CMDN[d.cmd]:""}${d.row?" in "+d.row:""}${d.kind==="repeat"?" → ×"+d.repeat:""}`;
+    case "run": return `${d.level}: Run · ${prog(d.program)}`;
+    case "step_start": return `${d.level}: Step through · ${prog(d.program)}`;
+    case "step": return `${d.level}: step ${d.n} (${CMDN[d.cmd]})`;
+    case "attempt_result": return `${d.level}: ${d.result==="goal"?"reached the star":d.result==="crash"?"crashed into "+(d.why==="wall"?"a wall":"the edge"):"stopped short of the star"} at step ${d.atStep}/${d.of}`;
+    case "level_solved": return `${d.level}: solved with ${d.tiles} tiles in ${mmss(d.secs*1000)} · ${prog(d.program)}`;
+    case "hint": return `${d.level}: asked for a hint`;
+    case "skip_level": return `${d.level}: skipped${d.note?" · \""+d.note+"\"":""}`;
+    case "level_reflection": return `${d.level}: "${d.text}"`;
+    case "thought_note": return `"${d.text}"`;
+    case "item_add": return `Added to ${d.list}: "${d.text}"`;
+    case "item_edit": return `Edited ${d.list}: "${d.from}" → "${d.to}"`;
+    case "item_delete": return `Deleted from ${d.list}: "${d.text}"`;
+    case "priority": return `Priority of "${d.text}": ${d.from||"none"} → ${d.to||"none"}`;
+    case "message_shown": return `Client message ${d.id.slice(1)} arrived`;
+    case "message_reply": return `Reply to message ${d.id.slice(1)} (${d.words} words): "${d.text}"`;
+    case "t1_complete": return `Confidence ${d.confidence??"–"}/5`;
+    case "tab": return `Switched to ${d.tab}`;
+    case "sketch_update": return `Sketch updated (${d.strokes} strokes so far)`;
+    default: return Object.keys(d).length ? JSON.stringify(d).slice(0,160) : "";
+  }
+}
+/* Activity strip: where the time went */
+function stripSVG(A){
+  const ev = A.raw.events||[], W = 1000, total = Math.max(A.totalMs, 60000);
+  const x = t => Math.max(0, Math.min(W, (t-A.t0)/total*W));
+  const cols = {L1:"#9fb7f2",L2:"#6f93ea",L3:"#3f6fe0",L4:"#2346a8"};
+  let segs = "";
+  A.levels.forEach(l=>{ if(!l.reached) return; const L = A.raw.t1.levels[l.id]; const end = L.solvedAt || (ev.find(e=>(e.type==="level_end"||e.type==="skip_level")&&e.d.level===l.id)||{}).t || A.raw.t1.endedAt || ev[ev.length-1].t;
+    segs += `<rect x="${x(L.startedAt)}" y="20" width="${Math.max(2,x(end)-x(L.startedAt))}" height="26" fill="${cols[l.id]}"><title>${l.id}: ${mmss(end-L.startedAt)}</title></rect><text x="${x(L.startedAt)+4}" y="38" font-size="12" fill="#fff">${l.id}</text>`; });
+  const t3 = A.raw.t3||{};
+  if(t3.startedAt){ const end = t3.endedAt || ev[ev.length-1].t; segs += `<rect x="${x(t3.startedAt)}" y="20" width="${Math.max(2,x(end)-x(t3.startedAt))}" height="26" fill="#13917c"><title>Part 2: ${mmss(end-t3.startedAt)}</title></rect><text x="${x(t3.startedAt)+4}" y="38" font-size="12" fill="#fff">Part 2</text>`; }
+  const marks = ev.map(e=>{
+    if(e.type==="attempt_result" && e.d.result==="crash") return `<circle cx="${x(e.t)}" cy="58" r="4" fill="#c23b3b"><title>Crash (${e.d.level})</title></circle>`;
+    if(e.type==="attempt_result" && e.d.result==="end") return `<circle cx="${x(e.t)}" cy="58" r="4" fill="#d9822b"><title>Stopped short (${e.d.level})</title></circle>`;
+    if(e.type==="hint") return `<text x="${x(e.t)}" y="12" font-size="12" text-anchor="middle">💡</text>`;
+    if(e.type==="thought_note") return `<text x="${x(e.t)}" y="12" font-size="12" text-anchor="middle">💭</text>`;
+    if(e.type==="message_shown") return `<path d="M${x(e.t)} 16 v34" stroke="#b8650d" stroke-width="2"/><text x="${x(e.t)}" y="12" font-size="11" text-anchor="middle" fill="#b8650d">✉${e.d.id.slice(1)}</text>`;
+    if(/^item_|priority/.test(e.type)) return `<rect x="${x(e.t)-1}" y="66" width="2" height="8" fill="#13917c"/>`;
+    if(e.type==="page_hidden") return `<rect x="${x(e.t)-1}" y="16" width="3" height="34" fill="#c23b3b"><title>Left the page</title></rect>`;
+    return "";
+  }).join("");
+  return `<svg class="strip" viewBox="0 0 ${W} 92" role="img" aria-label="Timeline of the session">
+    <rect x="0" y="20" width="${W}" height="26" fill="#eef1f7"/>${segs}${marks}
+    <text x="0" y="90" font-size="11" fill="#5d6678">0:00</text><text x="${W}" y="90" font-size="11" fill="#5d6678" text-anchor="end">${mmss(total)}</text>
+    <text x="${W/2}" y="90" font-size="11" fill="#5d6678" text-anchor="middle">● crash  ● stopped short  ❘ Part 2 plan change  💡 hint  💭 note  ✉ client message</text></svg>`;
+}
+function renderRubric(){
+  $("#rubricTable").innerHTML = `<div class="tablewrap"><table><thead><tr><th>Criterion</th>${[1,2,3,4].map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>
+    ${CRITERIA.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.part)}</div></td>${c.bands.map(b=>`<td class="small">${esc(b)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ================================================================
+   CSV export
+   ================================================================ */
+$("#exportCsv").onclick = ()=>{
+  const keys = Object.keys(D.cands).sort(); if(!keys.length){ alert("Nothing loaded yet."); return; }
+  const head = ["candidate","session","finished","total_time","levels_solved","runs","crashes","hints","skips","bugfix_edits","questions","features","prioritised_pct","risks","messages_plan_updated","words_written","thought_notes"]
+    .concat(CRITERIA.flatMap(c=>[c.id+"_suggested", c.id+"_assessor"])).concat(["total_confirmed_or_suggested","decision","notes"]);
+  const rows = keys.map(k=>{
+    const A = analyse(D.cands[k]), sc = scoresFor(k);
+    const tot = CRITERIA.reduce((a,c)=>a+(sc.bands[c.id]!=null?sc.bands[c.id]:A.sug.s[c.id]),0);
+    return [A.id, A.session, A.finished?"yes":"no", mmss(A.totalMs), A.t1.solved, A.t1.runs, A.t1.crashes, A.t1.hints, A.t1.skips, (A.lv.L4&&A.lv.L4.solved)?A.lv.L4.edits:"",
+      A.t3.questions.length, A.t3.features.length, Math.round(A.t3.prioritised*100), A.t3.risks.length, A.msgs.filter(m=>m.changed).length, A.writtenWords, A.notes.length]
+      .concat(CRITERIA.flatMap(c=>[A.sug.s[c.id], sc.bands[c.id]??""])).concat([tot, sc.decision||"", sc.notes||""]);
+  });
+  const csv = [head, ...rows].map(r=>r.map(v=>{ v=String(v??""); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));
+  a.download = "assessment_scores_" + new Date().toISOString().slice(0,10) + ".csv"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000);
+};
+$("#printBtn").onclick = ()=>{ $$("details").forEach(d=>d.open=true); setTimeout(()=>window.print(),100); };
+
+renderAll();
+</script>
+</body>
+</html>
