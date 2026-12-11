@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Activity">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1c2333">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="tablet.webmanifest">
+<meta name="robots" content="noindex">
+<title>Problem-solving activity (tablet)</title>
+<script src="config.js"></script>
+<style>
+  :root{
+    --bg:#f3f5f9; --panel:#fff; --ink:#1c2333; --muted:#5d6678; --line:#dde2ec;
+    --brand:#2b55d6; --brand-soft:#e7edff; --good:#138a63; --good-soft:#e3f6ef;
+    --warn:#b8650d; --warn-soft:#fff3e2; --bad:#c23b3b; --bad-soft:#fdeaea;
+    --tF:#2b6fd6; --tL:#d9822b; --tR:#8a4fd1; --tU:#1f5a8f; --tA:#13917c; --tB:#b03a78;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer;touch-action:manipulation}
+  h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+  h1{font-size:1.7rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+  p{margin:.4em 0 .8em}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 90px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .muted{color:var(--muted)}
+  .small{font-size:.88rem}
+  .btn{border:0;border-radius:10px;padding:11px 18px;background:var(--brand);color:#fff;font-weight:600;min-height:44px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.good{background:var(--good)}
+  .btn.warn{background:var(--warn)}
+  .btn.bad{background:var(--bad)}
+  .btn.sm{padding:7px 12px;min-height:36px;font-size:.92rem}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  textarea{min-height:90px;resize:vertical}
+  textarea:focus,input:focus{outline:3px solid var(--brand-soft);border-color:var(--brand)}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
+  .topbar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .topbar .pill{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-size:.9rem}
+  .topbar .btn{background:#fff;color:var(--ink)}
+  .topbar .btn.notebtn{background:#6fe0b8;color:#0b3d2e}
+  .clock{font-variant-numeric:tabular-nums;font-weight:700}
+  .clock.low{color:#ffcf7a}
+  .demo{background:#ffcf7a;color:#3a2600;border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:700}
+
+  /* Start */
+  .idgrid{display:flex;gap:10px;flex-wrap:wrap}
+  .idbtn{min-width:72px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:1.2rem;font-weight:700}
+  .idbtn.on{border-color:var(--brand);background:var(--brand-soft)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+  .step{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfe}
+
+  /* Part 1 */
+  .t1{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.05fr);gap:16px;align-items:start}
+  @media (max-width:700px){.t1{grid-template-columns:1fr}}
+  @media (max-width:900px){.t1{grid-template-columns:minmax(280px,.9fr) minmax(340px,1.1fr);gap:12px} .panel{padding:14px}}
+  .boardbox{display:flex;justify-content:center;gap:12px}
+  .boardbox .bwrap{flex:1;max-width:480px;min-width:0}
+  .blabel{font-weight:700;font-size:.9rem;margin-bottom:4px;text-align:center}
+  svg.board{width:100%;max-width:480px;height:auto;touch-action:manipulation;user-select:none}
+  .status{min-height:48px;border-radius:10px;padding:10px 12px;margin-top:10px;background:#f6f8fc;border:1px solid var(--line)}
+  .status.good{background:var(--good-soft);border-color:#b7e5d3}
+  .status.bad{background:var(--bad-soft);border-color:#f1c2c2}
+  .status.warn{background:var(--warn-soft);border-color:#f3d6ad}
+  .prow{border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fbfcfe}
+  .prow.active{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+  .prow .head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+  .slots{display:flex;flex-wrap:wrap;gap:6px;min-height:56px}
+  .tile{width:54px;height:56px;border-radius:10px;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1;position:relative}
+  .tile .ic{font-size:24px}
+  .tile .lb{font-size:10px;margin-top:3px;letter-spacing:.02em;font-weight:600;opacity:.95}
+  .tile.F{background:var(--tF)} .tile.L{background:var(--tL)} .tile.R{background:var(--tR)} .tile.U{background:var(--tU)} .tile.A{background:var(--tA)} .tile.B{background:var(--tB)}
+  .tile.A .ic,.tile.B .ic{font-size:22px;font-weight:800}
+  .tile.mini{display:inline-flex;width:26px;height:26px;border-radius:6px;font-size:14px;vertical-align:middle}
+  .palette .tile:disabled{opacity:.3;cursor:not-allowed}
+  .tile.sel{outline:4px solid #ffc531;outline-offset:2px}
+  .tile.exec{box-shadow:0 0 0 4px #1c2333;transform:translateY(-3px)}
+  .slot{width:54px;height:56px;border-radius:10px;border:2px dashed #c9d0de}
+  .palette{display:flex;gap:10px;flex-wrap:wrap}
+  .palette .tile{width:72px;height:66px}
+  .palette .tile .ic{font-size:28px}
+  .palette .tile .lb{font-size:12px}
+  .stepper{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+  .stepper button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:1.2rem}
+  .stepper .n{min-width:28px;text-align:center;font-size:1.15rem}
+  .lvdots{display:flex;gap:6px}
+  .lvdots span{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}
+  .lvdots span.done{background:#6fe0b8} .lvdots span.cur{background:#fff}
+  .intro{background:var(--brand-soft);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .banner{background:var(--warn-soft);border:1px solid #f3d6ad;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+
+  /* Part 2 */
+  .t3{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:16px;align-items:start}
+  @media (max-width:900px){.t3{grid-template-columns:1fr}}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tab .ct{display:inline-block;min-width:22px;margin-left:6px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.8rem;padding:1px 6px}
+  .tab.on .ct{background:rgba(255,255,255,.2);color:#fff}
+  .items{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfcfe}
+  .item .txt{flex:1;white-space:pre-wrap;word-break:break-word;padding-top:4px}
+  .item .ibtn{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:38px;min-height:36px}
+  .prio{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0}
+  .prio button{border:0;background:#fff;padding:6px 9px;font-weight:700;font-size:.85rem;min-height:36px}
+  .prio button+button{border-left:1px solid var(--line)}
+  .prio button.on.M{background:#c23b3b;color:#fff} .prio button.on.S{background:#d9822b;color:#fff}
+  .prio button.on.C{background:#2b6fd6;color:#fff} .prio button.on.W{background:#6b7280;color:#fff}
+  .inbox .msg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fbfcfe}
+  .inbox .msg.new{border-color:var(--warn);background:var(--warn-soft)}
+  .inbox .msg .when{font-size:.8rem;color:var(--muted)}
+  .sketchwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  canvas.sketch{display:block;width:100%;aspect-ratio:16/10;touch-action:none;background:#fff;cursor:crosshair}
+  .pen{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .pen.on{box-shadow:0 0 0 3px var(--ink)}
+
+  /* Modal & toast */
+  #modalRoot .back{position:fixed;inset:0;background:rgba(20,26,40,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  #modalRoot .box{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .conf{display:flex;gap:8px;flex-wrap:wrap}
+  .conf button{width:52px;height:48px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:1.1rem}
+  .conf button.on{border-color:var(--brand);background:var(--brand-soft)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw}
+  #toast.show{opacity:1}
+  .fab{position:fixed;right:18px;bottom:18px;z-index:30;border-radius:999px;padding:14px 18px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  @media print{.topbar,.fab{display:none}}
+
+  /* ===== Tablet version ===== */
+  html,body{font-size:17px;overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;font-size:17px!important}
+  .wrap{padding:12px max(14px,env(safe-area-inset-right)) 28px max(14px,env(safe-area-inset-left))}
+  .topbar .wrap{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+  .btn{min-height:52px;padding:12px 20px;border-radius:12px}
+  .btn.sm{min-height:46px;padding:9px 14px;font-size:.95rem}
+  .tile,.slot{width:62px;height:64px}
+  .tile .ic{font-size:26px}
+  .palette{gap:10px}
+  .palette .tile{width:86px;height:78px}
+  .palette .tile .ic{font-size:30px}
+  .intro{padding:10px 14px;margin-bottom:10px}
+  svg.board{max-height:min(50vh,480px)}
+  .boardbox.two svg.board{max-height:min(42vh,420px)}
+  .stepper button{width:46px;height:46px}
+  .prio button{min-height:46px;padding:8px 13px}
+  .item{padding:10px 12px}
+  .item .ibtn{min-width:50px;min-height:46px}
+  .tab{min-height:52px;padding:10px 16px}
+  .idbtn{min-width:100px;min-height:76px;font-size:1.35rem}
+  .conf button{width:64px;height:58px}
+  input[type=text]{min-height:52px}
+  textarea{min-height:110px}
+  #modalRoot .back{align-items:flex-start;padding-top:max(20px,env(safe-area-inset-top))}
+  #modalRoot .box{max-height:calc(100dvh - 40px)}
+  .editbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px;padding:10px;border-radius:12px;background:#fff8e1;border:1px solid #f3d6ad}
+  .editbar .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .editbar .seg button{border:0;background:#fff;min-height:46px;padding:8px 13px;font-weight:600}
+  .editbar .seg button+button{border-left:1px solid var(--line)}
+  .editbar .seg button.on{background:var(--ink);color:#fff}
+  .rotate-hint{display:none;background:var(--brand-soft);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:600}
+  @media (orientation:portrait) and (max-width:1100px){.rotate-hint{display:block}}
+  canvas.sketch{aspect-ratio:16/9}
+  .pen,.tool{width:46px;height:46px}
+  .tool{border-radius:10px;border:1px solid var(--line);background:#fff;font-size:1.2rem}
+  .tool.on{box-shadow:0 0 0 3px var(--ink)}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ================================================================
+   Config & state
+   ================================================================ */
+const CFG = Object.assign({
+  endpoint: "", candidateIds: ["C1","C2","C3","C4","C5"],
+  task1SoftMinutes: 14, task3Minutes: 15, messageMinutes: [2,5,8,11]
+}, window.ASSESSMENT_CONFIG || {});
+const QS = new URLSearchParams(location.search);
+const DEMO = QS.get("demo") === "1";
+const TIME_SCALE = DEMO ? 1/15 : 1;           // demo mode: Part 2 runs 15x faster
+const STORE_KEY = "tlevel-assessment-tablet-v1";
+const APP_VERSION = "1.0";
+
+let S = loadState();
+function freshState(){
+  return { app:"tlevel-problem-solving", variant:"tablet", version:APP_VERSION, candidateId:null,
+    session: QS.get("session") || "", demo: DEMO, stage:"start",
+    device: navigator.userAgent, screen: screen.width + "x" + screen.height,
+    createdAt: Date.now(), startedAt:null, finishedAt:null,
+    events: [], notes: [],
+    t1: { startedAt:null, endedAt:null, levelIndex:0, levels:{}, current:null, reflection:"", confidence:null },
+    t3: { startedAt:null, endedAt:null, questions:[], features:[], risks:[], sketch:null, sketchStrokes:0,
+          shown:[], replies:{}, final:null, tab:"questions", finishedEarly:false },
+    sends: [] };
+}
+function loadState(){
+  try{ const raw = localStorage.getItem(STORE_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return freshState();
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+function log(type, d){
+  S.events.push({ t: Date.now(), stage: S.stage, type, d: d || {} });
+  save();
+}
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => (String(s||"").trim().match(/\S+/g) || []).length;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.remove("show"),2200); }
+function fmt(ms){ ms=Math.max(0,ms); const s=Math.floor(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+/* Modal helpers */
+function openModal(html, {dismissable=false}={}){
+  const root = $("#modalRoot");
+  root.innerHTML = `<div class="back"><div class="box" role="dialog" aria-modal="true">${html}</div></div>`;
+  if(dismissable) $(".back",root).addEventListener("click", e=>{ if(e.target.classList.contains("back")) closeModal(); });
+  const f = $("textarea, input, .btn", root); if(f) setTimeout(()=>f.focus(), 50);
+  return $(".box", root);
+}
+function closeModal(){ $("#modalRoot").innerHTML = ""; }
+function modalOpen(){ return !!$("#modalRoot .back"); }
+
+/* Leaving the page / switching apps is logged (useful context for assessors) */
+document.addEventListener("visibilitychange", ()=>{
+  if(S.stage==="start"||S.stage==="end") return;
+  log(document.hidden ? "page_hidden" : "page_visible");
+});
+
+/* "Note a thought" button, available in both parts */
+function thoughtButton(){
+  return `<button class="btn fab good" id="noteBtn" aria-label="Note a thought">💭 Note a thought</button>`;
+}
+function bindThought(task){
+  const b = $("#noteBtn"); if(!b) return;
+  const tb = $(".topbar .wrap"); if(tb){ b.classList.remove("fab"); b.classList.add("sm","notebtn"); tb.appendChild(b); }
+  b.onclick = ()=>{
+    const box = openModal(`<h2>💭 What are you thinking?</h2>
+      <p class="muted">Jot down what you're trying, what you've noticed, or what's confusing you. Short notes are fine — they help us understand how you work.</p>
+      <textarea id="noteTxt" placeholder="e.g. I think the turns are the wrong way round…"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="nCancel">Cancel</button><span class="spacer"></span><button class="btn" id="nSave">Save note</button></div>`, {dismissable:true});
+    $("#nCancel",box).onclick = closeModal;
+    $("#nSave",box).onclick = ()=>{
+      const text = $("#noteTxt",box).value.trim();
+      if(text){
+        const ctx = task==="t1" ? {level: currentLevelId()} : {minute: +(t3Elapsed()/60000/TIME_SCALE).toFixed(1)};
+        S.notes.push({ t:Date.now(), task, text, ...ctx });
+        log("thought_note", { task, text, ...ctx });
+        toast("Note saved — thank you!");
+      }
+      closeModal();
+    };
+  };
+}
+
+/* ================================================================
+   Results: download + optional live send
+   ================================================================ */
+function resultsFilename(){
+  const id = (S.candidateId||"unknown").replace(/[^A-Za-z0-9_-]/g,"");
+  const sess = (S.session||"").replace(/[^A-Za-z0-9_-]/g,"");
+  const d = new Date(S.startedAt||Date.now());
+  const stamp = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0");
+  return `results_${id}${sess?"_"+sess:""}_${stamp}.json`;
+}
+function downloadResults(){
+  const blob = new Blob([JSON.stringify(S, null, 1)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = resultsFilename();
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function shareResults(){
+  const json = JSON.stringify(S, null, 1);
+  for(const type of ["application/json","text/plain"]){
+    const file = new File([json], resultsFilename(), {type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({ files:[file], title:"Results " + (S.candidateId||"") }); log("results_shared"); toast("Results shared ✓"); return; }
+      catch(e){ if(e && e.name==="AbortError") return; }
+    }
+  }
+  downloadResults(); log("results_downloaded");
+  toast("Saved to the Files app (Downloads)");
+}
+async function sendResults(kind){
+  if(!CFG.endpoint) return "off";
+  const body = JSON.stringify({ kind, session:S.session, candidateId:S.candidateId, sentAt:new Date().toISOString(), data:S });
+  let status = "failed";
+  try{
+    const r = await fetch(CFG.endpoint, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body });
+    if(r.ok) status = "confirmed";
+  }catch(e){
+    try{ await fetch(CFG.endpoint, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body }); status = "sent"; }catch(e2){}
+  }
+  S.sends.push({ t:Date.now(), kind, status }); save();
+  return status;
+}
+
+/* ================================================================
+   Router
+   ================================================================ */
+function render(){
+  stopTimers();
+  closeModal();
+  if(QS.get("assessor")==="1" && S.stage!=="start" && S.stage!=="end" && !render._assessorShown){ render._assessorShown = true; return renderStart(); }
+  ({ start:renderStart, t1:renderT1, t1done:renderT1Done, t3:renderT3, end:renderEnd }[S.stage] || renderStart)();
+}
+let timers = [];
+function stopTimers(){ timers.forEach(clearInterval); timers = []; if(runTimer){ clearInterval(runTimer); runTimer=null; } }
+
+/* ================================================================
+   Start screen
+   ================================================================ */
+function renderStart(){
+  const resumable = S.candidateId && S.startedAt && S.stage!=="end";
+  let chosen = QS.get("id") || null;
+  $("#app").innerHTML = `
+  <div class="topbar"><div class="wrap"><strong>Problem-solving activity</strong>${DEMO?'<span class="demo">DEMO MODE</span>':''}</div></div>
+  <div class="wrap">
+    <div class="panel">
+      <h1>Welcome 👋</h1>
+      <p>This activity takes about 30 minutes and has two parts. You <b>don't</b> need to know any programming language — we're interested in <b>how you think</b>, not in getting everything perfect.</p>
+      <div class="steps">
+        <div class="step"><h3>Part 1 · Robot routes <span class="muted small">(about 14 min)</span></h3>Program a robot to reach a target. The five levels get much harder: loops, loops inside loops, a program with bugs to fix, and finally one program that has to work for two robots at once.</div>
+        <div class="step"><h3>Part 2 · Design challenge <span class="muted small">(15 min)</span></h3>Plan an app for a real client. The client will send you messages while you work, so you'll need to adapt.</div>
+      </div>
+      <p>💭 Whenever you like, press <b>Note a thought</b> to jot down what you're thinking. It really helps us see your reasoning.</p>
+      <p class="small muted">We record what you do in this activity (your answers and the buttons you press, with times) and link it to your candidate number only. We don't ask for your name.</p>
+    </div>
+    ${resumable ? `
+    <div class="panel" style="margin-top:14px;border-color:var(--warn)">
+      <h2>Session in progress for ${esc(S.candidateId)}</h2>
+      <div class="row"><button class="btn" id="resume">Carry on as ${esc(S.candidateId)}</button>
+      <span class="spacer"></span><button class="btn ghost sm" id="dl0">Assessor: send results</button><button class="btn ghost sm" id="reset0">Assessor: reset device</button></div>
+    </div>` : `
+    <div class="panel" style="margin-top:14px">
+      <h2>Choose your candidate number</h2>
+      <p class="muted small">Your assessor will tell you which one to pick.</p>
+      <div class="idgrid" id="ids">${CFG.candidateIds.map(id=>`<button class="idbtn${id===chosen?' on':''}" data-id="${esc(id)}">${esc(id)}</button>`).join("")}</div>
+      <div class="row" style="margin-top:12px;max-width:520px">
+        <input type="text" id="sess" placeholder="Session code (optional, e.g. JAN15-AM)" value="${esc(S.session)}" aria-label="Session code">
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="go" ${chosen?'':'disabled'}>Start Part 1 →</button></div>
+    </div>`}
+  </div>`;
+
+  if(resumable){
+    $("#resume").onclick = ()=>{ log("resumed"); render(); };
+    $("#dl0").onclick = shareResults;
+    $("#reset0").onclick = confirmReset;
+    return;
+  }
+  $$("#ids .idbtn").forEach(b=> b.onclick = ()=>{
+    chosen = b.dataset.id; $$("#ids .idbtn").forEach(x=>x.classList.toggle("on", x===b)); $("#go").disabled = false;
+  });
+  $("#go").onclick = ()=>{
+    S = freshState();
+    S.candidateId = chosen; S.session = $("#sess").value.trim();
+    S.startedAt = Date.now(); S.stage = "t1"; S.t1.startedAt = Date.now();
+    log("session_start", { candidateId:chosen, session:S.session, demo:DEMO });
+    startLevel(0);
+    render();
+  };
+}
+function confirmReset(){
+  const box = openModal(`<h2>Reset this device?</h2>
+    <p>This deletes the saved results on this device. <b>Download the results file first</b> unless they've already been collected.</p>
+    <p>Type <b>RESET</b> to confirm.</p><input type="text" id="rs" autocomplete="off">
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="rc">Cancel</button><span class="spacer"></span><button class="btn bad" id="rk">Reset device</button></div>`, {dismissable:true});
+  $("#rc",box).onclick = closeModal;
+  $("#rk",box).onclick = ()=>{
+    if($("#rs",box).value.trim().toUpperCase()!=="RESET"){ toast("Type RESET to confirm"); return; }
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    S = freshState(); render();
+  };
+}
+
+/* ================================================================
+   PART 1 — Robot routes
+   ================================================================ */
+const DIRS = [[0,-1],[1,0],[0,1],[-1,0]];      // N E S W
+const CMD = {
+  F:{ic:"↑", lb:"Forward", name:"Forward one square"},
+  L:{ic:"↶", lb:"Left", name:"Turn left"},
+  R:{ic:"↷", lb:"Right", name:"Turn right"},
+  U:{ic:"⇈", lb:"To wall", name:"Forward until the next square is a wall or the edge"},
+  A:{ic:"A", lb:"Loop A", name:"Run Loop A"},
+  B:{ic:"B", lb:"Loop B", name:"Run Loop B"}
+};
+const ROWNAME = { main:"Main program", A:"Loop A", B:"Loop B" };
+/* Map key: # wall · S start · G star (goal) · D gem (must be collected before the star counts) */
+const LEVELS = [
+  { id:"L1", title:"Warm-up",
+    boards:[{ dir:0, map:[".#...G",".#D#..","...#..","##.#..",".....#","S.#..."] }],
+    cmds:["F","L","R"], slots:{main:14}, optimal:13,
+    intro:"Get the robot to the star ★, <b>collecting the gem ◆ on the way</b>. Tap the commands to build a program, then press <b>Run</b>. Turns happen on the spot, from the <i>robot's</i> point of view. The robot crashes if it hits a wall or the edge.",
+    hint:"There are two routes to the star, but only one of them passes the gem. Trace it with your finger and count the squares before each turn." },
+  { id:"L2", title:"Loops",
+    boards:[{ dir:0, map:["#######","#D...D#","#.###.#","#.###.#","#.###.#","#SG..D#","#######"] }],
+    cmds:["F","L","R","A"], slots:{main:4, A:5}, optimal:6,
+    intro:"Collect <b>all three gems</b>, then finish on the star. Your main program only has <b>4 spaces</b>, so you'll need <b>Loop A</b>. The commands in Loop A run as many times as you choose, wherever you put an <b>A</b> tile.",
+    hint:"Each side of the square uses the same moves. What does the robot do along one side and round one corner? Put that in Loop A.",
+    reflect:"What did you put in Loop A, and how did you decide how many times to repeat it?" },
+  { id:"L3", title:"Loops inside loops",
+    boards:[{ dir:0, map:["#######","#######","#######",".D.D.D.",".......",".......","S.....G"] }],
+    cmds:["F","L","R","A","B"], slots:{main:2, A:8, B:2}, optimal:8,
+    intro:"Collect all three gems and finish on the star, with only <b>2 spaces</b> in the main program. New: <b>Loop B</b>. You can put a <b>B</b> tile <i>inside</i> Loop A, which gives you a loop inside a loop.",
+    hint:"Look for a small set of moves that happens several times inside a bigger pattern. For example, 'forward three squares' could be Loop B, and Loop A could use it more than once.",
+    reflect:"How did you split the route between Loop A and Loop B?" },
+  { id:"L4", title:"Fix the bugs",
+    boards:[{ dir:1, map:["#######","######G","######.","######.","####...","##...##","S..####"] }],
+    cmds:["F","L","R","A"], slots:{main:4, A:6}, optimal:9, minEdits:5,
+    prefill:{ main:["A","L","F","F"], A:["F","F","R","F","L"], repA:2 },
+    intro:"<b>Debugging!</b> A colleague wrote this program, but it doesn't work, and <b>there may be more than one bug</b>. Fix it while changing as little as you can. Tip: tap a tile to select it, then you can <b>replace</b> it, <b>add before or after</b> it, or <b>delete</b> it.",
+    hint:"Press Step to run one command at a time. Each time it goes wrong, ask: where is the robot, which way is it facing, and where should it be? Fixing one bug can reveal another.",
+    reflect:"What bugs did you find, and how did you find them?" },
+  { id:"L5", title:"Two robots, one program",
+    boards:[{ dir:1, map:["#######","######G","######.","######.","###....","###.###","S...###"] },
+            { dir:1, map:["####G##","####.##","#....##","#.#####","#.#####","#.#####","S.#####"] }],
+    cmds:["F","L","R","U","A"], slots:{main:3, A:4}, optimal:5,
+    intro:"<b>Final challenge.</b> The same program controls <b>two robots</b> on two different grids, and <b>both</b> must reach their stars. The corridors are different lengths, so counting squares won't work for both. New: <b>⇈ To wall</b> moves the robot forward until the next square is a wall or the edge.",
+    hint:"Compare the two grids. The corridors are different lengths, but the route has the same shape on both: the same turns, in the same order. Which commands work whatever the length?",
+    reflect:"How did you make one program work for both grids?" }
+];
+function parseBoard(B){
+  const h = B.map.length, w = B.map[0].length, walls = new Set(), gems = []; let start, goal;
+  B.map.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    if(ch==="#") walls.add(x+","+y); if(ch==="S") start={x,y}; if(ch==="G") goal={x,y}; if(ch==="D") gems.push(x+","+y);
+  }));
+  return { w, h, walls, gems, start, goal, dir:B.dir };
+}
+function currentLevelId(){ return LEVELS[S.t1.levelIndex] ? LEVELS[S.t1.levelIndex].id : null; }
+function levelRows(L){ return ["main"].concat(L.cmds.includes("A")?["A"]:[]).concat(L.cmds.includes("B")?["B"]:[]); }
+
+/* program state (persisted in S.t1.current so a refresh doesn't lose work) */
+let P = null, G = [], robots = [], ops = [], ptr = 0, runTimer = null, running = false, stepping = false;
+
+function startLevel(i){
+  S.t1.levelIndex = i;
+  const L = LEVELS[i];
+  if(!L) return;
+  if(!S.t1.levels[L.id]){
+    S.t1.levels[L.id] = { startedAt:Date.now(), runs:0, stepSessions:0, steps:0, crashes:0, shortRuns:0,
+      resets:0, hints:0, edits:0, skipped:false, solved:false, solvedAt:null, runsToSolve:null,
+      tilesAtSolve:null, bestTiles:null, usedLoop:false, runTimes:[], reflection:"", stayedToImprove:false,
+      finalProgram:null, furthestStep:0 };
+  }
+  const pf = L.prefill || {};
+  S.t1.current = { main:[...(pf.main||[])], A:[...(pf.A||[])], B:[...(pf.B||[])], repA: pf.repA || 2, repB: pf.repB || 2 };
+  log("level_start", { level:L.id });
+}
+
+function renderT1(){
+  const L = LEVELS[S.t1.levelIndex];
+  if(!L){ S.stage="t1done"; save(); return render(); }
+  G = L.boards.map(parseBoard);
+  const cur = S.t1.current || {};
+  P = { main:cur.main||[], A:cur.A||[], B:cur.B||[], repA:cur.repA||2, repB:cur.repB||2, active:"main", sel:null };
+  const lv = S.t1.levels[L.id];
+  const two = G.length > 1;
+  $("#app").innerHTML = `
+  <div class="topbar"><div class="wrap">
+    <strong>Part 1 of 2 · Robot routes</strong>
+    <span class="pill">Level ${S.t1.levelIndex+1} of ${LEVELS.length}: ${esc(L.title)}</span>
+    <span class="lvdots">${LEVELS.map((x,i)=>`<span class="${S.t1.levels[x.id]&&(S.t1.levels[x.id].solved||S.t1.levels[x.id].skipped)?'done':''} ${i===S.t1.levelIndex?'cur':''}"></span>`).join("")}</span>
+    <span class="spacer"></span>${DEMO?'<span class="demo">DEMO</span>':''}
+    <span class="pill">⏱ <span class="clock" id="t1clock">0:00</span></span>
+    <span class="pill">${esc(S.candidateId)}</span>
+  </div></div>
+  <div class="wrap">
+    <div id="softBanner"></div>
+    <div class="rotate-hint">↻ Tip: turn the iPad sideways for a bigger view.</div>
+    <div class="intro">${L.intro}</div>
+    <div class="t1">
+      <div class="panel">
+        <div class="boardbox ${two?'two':''}">${G.map((g,b)=>`<div class="bwrap">${two?`<div class="blabel">Robot ${b+1}</div>`:""}${boardSVG(g,b)}</div>`).join("")}</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn good" id="runBtn">▶ Run</button>
+          <button class="btn" id="stepBtn">⏯ Step</button>
+          <button class="btn ghost" id="resetBtn">⟲ Reset</button>
+          <span class="spacer"></span>
+          <button class="btn ghost sm" id="hintBtn">💡 Hint</button>
+          <button class="btn ghost sm" id="skipBtn">Skip level</button>
+        </div>
+        <div class="status" id="status">Build your program, then press <b>Run</b> (all at once) or <b>Step</b> (one command at a time).</div>
+      </div>
+      <div class="panel">
+        ${levelRows(L).map(row=>`
+        <div class="prow" data-row="${row}" id="row-${row}">
+          <div class="head">${row==="main"?"Main program":`<span class="tile ${row} mini">${row}</span> ${ROWNAME[row]}`} <span class="muted small" id="cnt-${row}"></span><span class="spacer"></span>
+            ${row!=="main"?`<span class="stepper">×<button data-rep="${row}" data-d="-1" aria-label="Fewer repeats">−</button><span class="n" id="rep-${row}"></span><button data-rep="${row}" data-d="1" aria-label="More repeats">+</button></span>`:""}
+            <button class="btn ghost sm" data-clear="${row}">Clear</button></div>
+          <div class="slots" id="slots-${row}"></div>
+        </div>`).join("")}
+        <p class="small muted" id="selHelp" style="margin:4px 0 10px"></p>
+        <div id="editbar"></div>
+        <div class="palette" id="palette">
+          ${L.cmds.map(c=>`<button class="tile ${c}" data-cmd="${c}" aria-label="Add ${CMD[c].name}" title="${CMD[c].name}"><span class="ic">${CMD[c].ic}</span><span class="lb">${CMD[c].lb}</span></button>`).join("")}
+        </div>
+      </div>
+    </div>
+  </div>
+  ${thoughtButton()}`;
+  bindThought("t1");
+  placeRobots(true);
+  renderProgram();
+
+  $("#runBtn").onclick = runProgram;
+  $("#stepBtn").onclick = stepProgram;
+  $("#resetBtn").onclick = ()=>{ lv.resets++; log("reset_robot",{level:L.id}); resetExec(); setStatus("Back at the start.",""); };
+  $("#hintBtn").onclick = ()=>{
+    lv.hints++; log("hint",{level:L.id});
+    const box = openModal(`<h2>💡 Hint</h2><p>${L.hint}</p><div class="row"><span class="spacer"></span><button class="btn" id="hk">OK</button></div>`,{dismissable:true});
+    $("#hk",box).onclick = closeModal;
+  };
+  $("#skipBtn").onclick = ()=>{
+    const box = openModal(`<h2>Skip this level?</h2><p>That's fine. It's better to move on than to get stuck. Before you go, what were you trying, and what was getting in the way?</p>
+      <textarea id="skTxt" placeholder="Optional, but helpful"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="skNo">Keep trying</button><span class="spacer"></span><button class="btn warn" id="skYes">Skip level</button></div>`,{dismissable:true});
+    $("#skNo",box).onclick = closeModal;
+    $("#skYes",box).onclick = ()=>{
+      lv.skipped = true; lv.reflection = $("#skTxt",box).value.trim(); lv.finalProgram = snapshot();
+      log("skip_level",{level:L.id, note:lv.reflection, program:snapshot()});
+      nextLevel();
+    };
+  };
+  $$("[data-clear]").forEach(b=> b.onclick = e=>{
+    e.stopPropagation(); if(running) return;
+    const row = b.dataset.clear; if(!P[row].length) return;
+    P[row] = []; P.sel = null; P.active = row; edited("clear",{row});
+  });
+  $$("[data-rep]").forEach(b=> b.onclick = e=>{
+    e.stopPropagation(); if(running) return;
+    const k = "rep"+b.dataset.rep, v = P[k] + (+b.dataset.d);
+    if(v<1 || v>9) return;
+    P[k] = v; edited("repeat",{row:b.dataset.rep, repeat:v});
+  });
+  $$(".prow").forEach(r=> r.onclick = ()=>{ if(running) return; P.active = r.dataset.row; P.sel = null; renderProgram(); });
+  $$("#palette [data-cmd]").forEach(b=> b.onclick = ()=> addCmd(b.dataset.cmd));
+
+  // clock + soft time prompt
+  const tick = ()=>{
+    const el = Date.now() - S.t1.startedAt;
+    const c = $("#t1clock"); if(c) c.textContent = fmt(el);
+    const soft = CFG.task1SoftMinutes*60000*TIME_SCALE;
+    if(el > soft && !$("#softBanner").innerHTML){
+      $("#softBanner").innerHTML = `<div class="banner">⏰ Time is nearly up for Part 1. Finish this level if you're close, or press <b>Skip level</b> to move on. Part 2 is just as important.</div>`;
+      if(!S.t1.softShown){ S.t1.softShown = Date.now(); log("t1_soft_time_prompt"); }
+    }
+  };
+  tick(); timers.push(setInterval(tick, 1000));
+}
+
+function boardSVG(g, b){
+  const C = 60, {w,h,walls,goal,gems} = g;
+  let s = `<svg class="board" viewBox="-4 -4 ${w*C+8} ${h*C+8}" role="img" aria-label="Grid ${b+1} with robot, gems and target">`;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const wall = walls.has(x+","+y);
+    s += `<rect x="${x*C+1}" y="${y*C+1}" width="${C-2}" height="${C-2}" rx="7" fill="${wall?'#3b4357':'#eef1f7'}" stroke="${wall?'#2a3040':'#d6dbe6'}"/>`;
+    if(wall) s += `<path d="M${x*C+14} ${y*C+14} l32 32 M${x*C+46} ${y*C+14} l-32 32" stroke="#4d5670" stroke-width="3"/>`;
+  }
+  gems.forEach(k=>{ const [x,y]=k.split(",").map(Number);
+    s += `<g id="gem-${b}-${x}-${y}" style="transition:opacity .25s"><path d="M${x*C+30} ${y*C+12} L${x*C+46} ${y*C+28} L${x*C+30} ${y*C+48} L${x*C+14} ${y*C+28} Z" fill="#12a594" stroke="#0b6f63" stroke-width="2"/></g>`; });
+  s += `<text x="${goal.x*C+C/2}" y="${goal.y*C+C/2+13}" text-anchor="middle" font-size="40" fill="#f0a500">★</text>`;
+  s += `<g id="robot-${b}" style="transition:transform .32s ease"><g class="rrot" style="transform-box:fill-box;transform-origin:50% 50%;transition:transform .32s ease">
+        <circle cx="30" cy="30" r="21" fill="#2b55d6" stroke="#fff" stroke-width="3"/>
+        <path d="M30 13 L41 31 L33 29 L33 41 L27 41 L27 29 L19 31 Z" fill="#fff"/>
+      </g></g>`;
+  return s + `</svg>`;
+}
+function placeRobots(resetToStart){
+  if(resetToStart) robots = G.map(g=>({ x:g.start.x, y:g.start.y, d:g.dir, rot:g.dir*90, got:new Set(), done:false, moved:0 }));
+  robots.forEach((rb,b)=>{
+    const g = $("#robot-"+b); if(!g) return; const r = $(".rrot", g);
+    if(resetToStart){ g.style.transition = "none"; r.style.transition = "none"; }
+    else if(rb.moved>1){ g.style.transition = `transform ${(0.12*rb.moved+0.15).toFixed(2)}s linear`; }
+    else g.style.transition = "";
+    g.style.transform = `translate(${rb.x*60}px, ${rb.y*60}px)`;
+    r.style.transform = `rotate(${rb.rot}deg)`;
+    $("circle", g).setAttribute("fill", rb.done ? "#138a63" : "#2b55d6");
+    G[b].gems.forEach(k=>{ const el = $(`#gem-${b}-${k.replace(",","-")}`); if(el) el.style.opacity = rb.got.has(k) ? 0.12 : 1; });
+    if(resetToStart){ void g.getBoundingClientRect(); setTimeout(()=>{ g.style.transition=""; r.style.transition=""; }, 30); }
+  });
+}
+function allowedIn(row, c){ return !((row==="A" && c==="A") || (row==="B" && (c==="A"||c==="B"))); }
+function renderProgram(){
+  const L = LEVELS[S.t1.levelIndex];
+  levelRows(L).forEach(row=>{
+    const box = $("#slots-"+row); if(!box) return;
+    const limit = L.slots[row];
+    let h = P[row].map((c,i)=>`<button class="tile ${c} ${P.sel&&P.sel.row===row&&P.sel.idx===i?'sel':''}" data-row="${row}" data-idx="${i}" aria-label="${CMD[c].name}, position ${i+1}"><span class="ic">${CMD[c].ic}</span><span class="lb">${CMD[c].lb}</span></button>`).join("");
+    for(let k=P[row].length;k<limit;k++) h += `<span class="slot"></span>`;
+    box.innerHTML = h;
+    $("#cnt-"+row).textContent = `(${P[row].length}/${limit})`;
+    $("#row-"+row).classList.toggle("active", P.active===row);
+    if(row!=="main") $("#rep-"+row).textContent = P["rep"+row];
+  });
+  $$(".slots .tile").forEach(t=> t.onclick = e=>{
+    e.stopPropagation(); if(running) return;
+    const row = t.dataset.row, idx = +t.dataset.idx;
+    if(P.sel && P.sel.row===row && P.sel.idx===idx) P.sel = null; else { P.sel = {row, idx}; P.mode = "replace"; }
+    P.active = row; renderProgram();
+  });
+  $$("#palette [data-cmd]").forEach(b=> b.disabled = !allowedIn(P.active, b.dataset.cmd));
+  const eb = $("#editbar"), help = $("#selHelp");
+  if(P.sel){
+    const mode = P.mode || "replace";
+    help.style.display = "none";
+    eb.innerHTML = `<div class="editbar"><b>Tile selected.</b> Tap a command to
+      <span class="seg">${[["replace","Replace it"],["before","Add before"],["after","Add after"]].map(([m,t])=>`<button data-mode="${m}" class="${mode===m?'on':''}">${t}</button>`).join("")}</span>
+      <span class="spacer"></span><button class="btn ghost sm" id="delBtn">🗑 Delete</button><button class="btn ghost sm" id="selDone">Done</button></div>`;
+    $$("#editbar [data-mode]").forEach(b=> b.onclick = ()=>{ P.mode = b.dataset.mode; renderProgram(); });
+    $("#delBtn").onclick = delSelected;
+    $("#selDone").onclick = ()=>{ P.sel = null; renderProgram(); };
+  } else {
+    eb.innerHTML = ""; help.style.display = "";
+    help.innerHTML = `New commands go at the <b>end</b> of <b>${ROWNAME[P.active]}</b>. Tap a row to switch to it. Tap a tile to <b>replace</b> it, <b>add before or after</b> it, or <b>delete</b> it.`;
+  }
+}
+function snapshot(){ return { main:[...P.main], A:[...P.A], B:[...P.B], repA:P.repA, repB:P.repB }; }
+function tilesUsed(){
+  const usesA = P.main.includes("A"), usesB = P.main.includes("B") || (usesA && P.A.includes("B"));
+  return P.main.length + (usesA?P.A.length:0) + (usesB?P.B.length:0);
+}
+function edited(kind, d){
+  const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id];
+  lv.edits++;
+  S.t1.current = snapshot();
+  log("edit", { level:L.id, kind, ...d, program:snapshot() });
+  resetExec(true);
+  renderProgram();
+}
+function addCmd(c){
+  if(running) return;
+  const L = LEVELS[S.t1.levelIndex], row = P.active, limit = L.slots[row];
+  if(!allowedIn(row, c)){ toast(row==="A" ? "Loop A can't contain itself" : "Loop B can't contain other loops"); return; }
+  const hasSel = P.sel && P.sel.row===row, mode = P.mode || "replace";
+  if(hasSel && mode==="replace"){
+    const old = P[row][P.sel.idx];
+    if(old===c){ toast(`That tile is already ${CMD[c].lb}`); return; }
+    P[row][P.sel.idx] = c;
+    edited("replace", { row, cmd:c, from:old, pos:P.sel.idx });
+    return;
+  }
+  if(P[row].length >= limit){ toast(`${ROWNAME[row]} is full (${limit} spaces). Replace or delete a tile instead.`); log("row_full",{level:L.id,row}); return; }
+  const pos = hasSel ? (mode==="before" ? P.sel.idx : P.sel.idx+1) : P[row].length;
+  P[row].splice(pos, 0, c);
+  if(hasSel) P.sel = { row, idx: mode==="before" ? pos+1 : pos };
+  edited("add", { row, cmd:c, pos, mode: hasSel ? mode : "end" });
+}
+function delSelected(){
+  if(running || !P.sel) return;
+  const {row, idx} = P.sel, c = P[row][idx];
+  P[row].splice(idx,1);
+  P.sel = null;
+  edited("delete", { row, cmd:c, pos:idx });
+}
+function compile(){
+  const out = [];
+  const runB = (parents)=>{ for(let r=0;r<P.repB;r++) P.B.forEach((c,k)=> out.push({cmd:c, path:[...parents,["B",k]], loop:"B", rep:r+1})); };
+  const runA = (parents)=>{ for(let r=0;r<P.repA;r++) P.A.forEach((c,j)=>{
+    if(c==="B") runB([...parents,["A",j]]); else out.push({cmd:c, path:[...parents,["A",j]], loop:"A", rep:r+1}); }); };
+  P.main.forEach((c,i)=>{
+    if(c==="A") runA([["main",i]]); else if(c==="B") runB([["main",i]]); else out.push({cmd:c, path:[["main",i]]});
+  });
+  return out;
+}
+function resetExec(fromEdit){
+  if(runTimer){ clearTimeout(runTimer); runTimer=null; }
+  running = false; stepping = false; ptr = 0; ops = [];
+  $$(".tile.exec").forEach(t=>t.classList.remove("exec"));
+  placeRobots(true); setButtons();
+  if(fromEdit) setStatus("Program changed, so the robot is back at the start.","");
+}
+function setButtons(){
+  ["runBtn","stepBtn","hintBtn","skipBtn"].forEach(id=>{ const b=$("#"+id); if(b) b.disabled = running; });
+  $$("#palette button").forEach(b=> b.style.opacity = running ? .5 : "");
+}
+function setStatus(html, cls){ const s=$("#status"); if(!s) return; s.className = "status " + (cls||""); s.innerHTML = html; }
+function highlight(op){
+  $$(".tile.exec").forEach(t=>t.classList.remove("exec"));
+  if(!op) return;
+  op.path.forEach(([row,idx])=>{ const t = $(`.slots .tile[data-row="${row}"][data-idx="${idx}"]`); if(t) t.classList.add("exec"); });
+}
+function doOp(){
+  const op = ops[ptr++]; highlight(op);
+  let crash = null;
+  robots.forEach((rb,b)=>{
+    rb.moved = 0;
+    if(rb.done || crash) return;
+    const g = G[b];
+    if(op.cmd==="L"){ rb.d=(rb.d+3)%4; rb.rot-=90; return; }
+    if(op.cmd==="R"){ rb.d=(rb.d+1)%4; rb.rot+=90; return; }
+    while(true){
+      const nx = rb.x+DIRS[rb.d][0], ny = rb.y+DIRS[rb.d][1];
+      const edge = nx<0||ny<0||nx>=g.w||ny>=g.h, wall = !edge && g.walls.has(nx+","+ny);
+      if(edge||wall){ if(op.cmd==="F") crash = { b, why: edge?"edge":"wall" }; break; }
+      rb.x=nx; rb.y=ny; rb.moved++;
+      const k = nx+","+ny; if(g.gems.includes(k)) rb.got.add(k);
+      if(nx===g.goal.x && ny===g.goal.y && rb.got.size===g.gems.length){ rb.done = true; break; }
+      if(op.cmd==="F") break;
+    }
+  });
+  placeRobots(false);
+  if(crash){ $(`#robot-${crash.b} circle`).setAttribute("fill","#c23b3b"); return { result:"crash", op, why:crash.why, robot:crash.b }; }
+  if(robots.every(r=>r.done)) return { result:"goal", op };
+  if(ptr>=ops.length) return { result:"end", op };
+  return { result:"continue", op };
+}
+function beginAttempt(mode){
+  const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id];
+  resetExec(); ops = compile();
+  if(!ops.length){ setStatus("Add some commands to your program first.","warn"); return false; }
+  lv.runs++; lv.runTimes.push(Date.now());
+  if(mode==="step") lv.stepSessions++;
+  log(mode==="step"?"step_start":"run", { level:L.id, program:snapshot(), ops:ops.length });
+  return true;
+}
+function runProgram(){
+  if(running) return;
+  if(!beginAttempt("run")) return;
+  running = true; setButtons(); setStatus("Running…","");
+  const next = ()=>{
+    const r = doOp();
+    if(r.result!=="continue"){ runTimer=null; running=false; setButtons(); finishAttempt(r,"run"); return; }
+    const longest = Math.max(0, ...robots.map(x=>x.moved));
+    runTimer = setTimeout(next, 420 + Math.max(0,longest-1)*120);
+  };
+  runTimer = setTimeout(next, 150);
+}
+function stepProgram(){
+  if(running) return;
+  const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id];
+  if(!stepping){ if(!beginAttempt("step")) return; stepping = true; }
+  lv.steps++;
+  const r = doOp(), op = r.op;
+  log("step", { level:L.id, n:ptr, cmd:op.cmd, at:robots.map(x=>({x:x.x,y:x.y})) });
+  if(r.result==="continue"){
+    setStatus(`Step ${ptr} of ${ops.length}: <b>${CMD[op.cmd].name}</b>${op.loop?` (Loop ${op.loop}, repeat ${op.rep} of ${P["rep"+op.loop]})`:""}. Press Step again for the next command.`,"");
+  } else { stepping = false; finishAttempt(r,"step"); }
+}
+function finishAttempt(r, mode){
+  const L = LEVELS[S.t1.levelIndex], lv = S.t1.levels[L.id], two = G.length>1;
+  const prevFar = lv.furthestStep||0;
+  lv.furthestStep = Math.max(prevFar, ptr);
+  const progress = (L.minEdits && prevFar>0 && ptr>prevFar && r.result!=="goal") ? ` <b>Progress!</b> The robot got further than before, so you may have fixed one problem. Is there another?` : "";
+  if(progress) log("progress_clue",{level:L.id, from:prevFar, to:ptr});
+  log("attempt_result", { level:L.id, mode, result:r.result, why:r.why||null, robot:r.robot ?? null, atStep:ptr, of:ops.length, at:robots.map(x=>({x:x.x,y:x.y})) });
+  const who = b => two ? `Robot ${b+1}` : "The robot";
+  if(r.result==="crash"){
+    lv.crashes++;
+    setStatus(`💥 Crash! At step ${ptr} (<b>${CMD[r.op.cmd].name}</b>), ${two?`robot ${r.robot+1}`:"the robot"} would have hit ${r.why==="wall"?"a wall":"the edge of the grid"}. Press Reset or change your program and try again.${progress}`,"bad");
+  } else if(r.result==="end"){
+    lv.shortRuns++;
+    const msgs = robots.map((rb,b)=>{
+      if(rb.done) return two ? `${who(b)} made it ✓` : "";
+      const g = G[b], onGoal = rb.x===g.goal.x && rb.y===g.goal.y, missing = g.gems.length - rb.got.size;
+      if(onGoal && missing) return `${who(b)} is on the star but has missed ${missing} gem${missing>1?"s":""}.`;
+      return `${who(b)} isn't on the star${missing?` and has missed ${missing} gem${missing>1?"s":""}`:""}.`;
+    }).filter(Boolean);
+    setStatus(`The program finished, but not everything is done yet. ${msgs.join(" ")}${progress}`,"warn");
+  } else if(r.result==="goal"){
+    const tiles = tilesUsed(), first = !lv.solved;
+    if(first){ lv.solved = true; lv.solvedAt = Date.now(); lv.runsToSolve = lv.runs; lv.tilesAtSolve = tiles; }
+    lv.bestTiles = lv.bestTiles==null ? tiles : Math.min(lv.bestTiles, tiles);
+    lv.usedLoop = lv.usedLoop || P.main.includes("A") || P.main.includes("B"); lv.finalProgram = snapshot();
+    log("level_solved", { level:L.id, tiles, first, program:snapshot(), secs: Math.round((Date.now()-lv.startedAt)/1000) });
+    setStatus(`⭐ You made it!`,"good");
+    setTimeout(()=> solvedModal(L, lv, tiles), 450);
+  }
+}
+function solvedModal(L, lv, tiles){
+  const canImprove = L.optimal && tiles > L.optimal && !L.minEdits;
+  const box = openModal(`<h2>⭐ Level ${S.t1.levelIndex+1} complete!</h2>
+    <p>You used <b>${tiles}</b> command tile${tiles===1?"":"s"}${canImprove?`. It can be done with fewer. You can try to improve it, or move on.`:"."}</p>
+    ${L.reflect ? `<label><b>${esc(L.reflect)}</b></label><textarea id="refl" placeholder="A sentence or two is plenty">${esc(lv.reflection)}</textarea>` : ""}
+    <div class="row" style="margin-top:14px">
+      ${canImprove ? `<button class="btn ghost" id="stay">Try to use fewer tiles</button>`:""}
+      <span class="spacer"></span><button class="btn" id="next">${S.t1.levelIndex+1<LEVELS.length?"Next level →":"Finish Part 1 →"}</button>
+    </div>`);
+  const grab = ()=>{ const t=$("#refl",box); if(t){ lv.reflection = t.value.trim(); log("level_reflection",{level:L.id,text:lv.reflection}); } };
+  if(canImprove) $("#stay",box).onclick = ()=>{ grab(); lv.stayedToImprove = true; log("stay_to_improve",{level:L.id}); closeModal(); resetExec(); setStatus("Can you do it using fewer tiles?",""); };
+  $("#next",box).onclick = ()=>{ grab(); nextLevel(); };
+}
+function nextLevel(){
+  const L = LEVELS[S.t1.levelIndex];
+  log("level_end",{level:L.id});
+  if(S.t1.levelIndex+1 < LEVELS.length){ startLevel(S.t1.levelIndex+1); render(); }
+  else { S.stage="t1done"; save(); render(); }
+}
+
+/* ---------- End of Part 1 ---------- */
+function renderT1Done(){
+  $("#app").innerHTML = `
+  <div class="topbar"><div class="wrap"><strong>Part 1 complete</strong><span class="spacer"></span><span class="pill">${esc(S.candidateId)}</span></div></div>
+  <div class="wrap"><div class="panel" style="max-width:720px;margin:0 auto">
+    <h1>Nice work on Part 1 🎉</h1>
+    <p>Before you move on, two quick questions.</p>
+    <label><b>What did you find hardest in Part 1, and what did you do when you got stuck?</b></label>
+    <textarea id="r1">${esc(S.t1.reflection)}</textarea>
+    <p style="margin-top:14px"><b>How confident did you feel overall?</b> <span class="muted small">(1 = not at all, 5 = very)</span></p>
+    <div class="conf" id="conf">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${S.t1.confidence===n?'on':''}">${n}</button>`).join("")}</div>
+    <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn" id="toT3">Continue to Part 2 →</button></div>
+  </div></div>`;
+  $$("#conf button").forEach(b=> b.onclick = ()=>{ S.t1.confidence = +b.dataset.n; $$("#conf button").forEach(x=>x.classList.toggle("on",x===b)); save(); });
+  $("#toT3").onclick = ()=>{
+    S.t1.reflection = $("#r1").value.trim();
+    S.t1.endedAt = S.t1.endedAt || Date.now();
+    log("t1_complete", { reflection:S.t1.reflection, confidence:S.t1.confidence });
+    sendResults("part1");
+    renderT3Intro();
+  };
+}
+
+/* ================================================================
+   PART 2 — Design challenge with changing requirements
+   ================================================================ */
+const BRIEF = `<p><b>The client:</b> the School of Computer Science and Electronic Engineering has a lab full of equipment that students and staff use: oscilloscopes, signal generators, soldering stations, 3D printers and Raspberry Pi kits. At the moment, bookings are made on a paper sheet pinned to the lab door, and it isn't working.</p>
+<p><b>Your job:</b> plan an app that lets people book lab equipment. <b>You don't need to write any code.</b></p>`;
+const MESSAGES = [
+  { id:"m1", text:"Quick thing I forgot to mention: some equipment (the soldering stations and the 3D printers) can only be used when a trained supervisor is in the lab. And not every student is trained on every machine." },
+  { id:"m2", text:"Last week two students turned up for the same oscilloscope at the same time, and there was an argument. Your app needs to stop that happening. Also, what should happen when someone books something and then doesn't turn up?" },
+  { id:"m3", text:"One of our regular lab users is visually impaired and uses a screen reader, and another is colour-blind. Will they be able to use your app?" },
+  { id:"m4", text:"Bad news, I'm afraid. The budget has been cut, and we can only afford to build about half of what you've planned for the first version. What stays in and what waits until later? Please update your priorities." }
+];
+const LISTS = {
+  questions:{ title:"Questions for the client", icon:"❓", help:"What would you want to ask the client before building anything? Add one question at a time.", ph:"e.g. Who is allowed to book equipment?" },
+  features:{ title:"Features", icon:"🧩", help:"What should the app do? Add features, then mark each one: <b>M</b> = Must have, <b>S</b> = Should have, <b>C</b> = Could have, <b>W</b> = Won't have this time.", ph:"e.g. See which equipment is free today" },
+  risks:{ title:"Risks & edge cases", icon:"⚠️", help:"What could go wrong, or what unusual situations does the app need to handle?", ph:"e.g. What if someone books every slot for a week?" }
+};
+const PRIO = { M:"Must", S:"Should", C:"Could", W:"Won't" };
+
+function t3Elapsed(){ return S.t3.startedAt ? (Date.now()-S.t3.startedAt) : 0; }
+function t3Total(){ return CFG.task3Minutes*60000*TIME_SCALE; }
+function msgDue(i){ return (CFG.messageMinutes[i] ?? (2+3*i))*60000*TIME_SCALE; }
+
+function renderT3Intro(){
+  $("#app").innerHTML = `
+  <div class="topbar"><div class="wrap"><strong>Part 2 of 2 · Design challenge</strong><span class="spacer"></span><span class="pill">${esc(S.candidateId)}</span></div></div>
+  <div class="wrap"><div class="panel" style="max-width:760px;margin:0 auto">
+    <h1>Part 2: Design challenge</h1>
+    ${BRIEF}
+    <p>You'll have <b>${CFG.task3Minutes} minutes</b>${DEMO?` <span class="demo">demo: about ${Math.round(CFG.task3Minutes*TIME_SCALE*60)} seconds</span>`:""}. Use the tabs to:</p>
+    <ol><li>list <b>questions</b> you'd ask the client</li><li>list <b>features</b> and how important each one is</li><li>note <b>risks</b> and things that could go wrong</li><li><b>sketch</b> the main screen</li></ol>
+    <p>📩 <b>The client will send you messages while you work.</b> Real projects change, so we want to see how you adapt. You don't have to fill every tab; good thinking matters more than a long list.</p>
+    <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn" id="go3">Start Part 2 →</button></div>
+  </div></div>`;
+  $("#go3").onclick = ()=>{
+    S.stage = "t3"; S.t3.startedAt = Date.now();
+    log("t3_start"); render();
+  };
+}
+
+function renderT3(){
+  if(!S.t3.startedAt){ return renderT3Intro(); }
+  $("#app").innerHTML = `
+  <div class="topbar"><div class="wrap">
+    <strong>Part 2 of 2 · Design challenge</strong>${DEMO?'<span class="demo">DEMO</span>':''}
+    <span class="spacer"></span>
+    <span class="pill">⏱ <span class="clock" id="t3clock"></span> left</span>
+    <span class="pill">${esc(S.candidateId)}</span>
+    <button class="btn sm" id="finishEarly">I've finished</button>
+  </div></div>
+  <div class="wrap">
+    <div class="t3">
+      <div>
+        <details class="panel" id="briefBox" style="margin-bottom:14px" open><summary style="cursor:pointer;font-weight:700">📋 The brief</summary>${BRIEF}</details>
+        <div class="panel">
+          <div class="tabs" id="tabs"></div>
+          <div id="tabBody"></div>
+        </div>
+      </div>
+      <div class="panel inbox">
+        <h2>📩 Client inbox</h2>
+        <div id="inbox"></div>
+      </div>
+    </div>
+  </div>
+  ${thoughtButton()}`;
+  bindThought("t3");
+  $("#briefBox").addEventListener("toggle", e=> log("brief_toggle",{open:e.target.open}));
+  $("#finishEarly").onclick = ()=>{
+    const box = openModal(`<h2>Finish Part 2 now?</h2><p>You still have ${fmt(t3Total()-t3Elapsed())} left. You can keep improving your plan, or finish now.</p>
+      <div class="row"><button class="btn ghost" id="fe0">Keep working</button><span class="spacer"></span><button class="btn" id="fe1">Finish now</button></div>`,{dismissable:true});
+    $("#fe0",box).onclick = closeModal;
+    $("#fe1",box).onclick = ()=>{ S.t3.finishedEarly = true; log("t3_finish_early",{minute:+(t3Elapsed()/60000/TIME_SCALE).toFixed(1)}); finalModal(); };
+  };
+  renderTabs(); renderInbox();
+
+  const tick = ()=>{
+    const left = t3Total() - t3Elapsed();
+    const c = $("#t3clock"); if(c){ c.textContent = fmt(left); c.classList.toggle("low", left < 2*60000*TIME_SCALE); }
+    if(modalOpen()) return;
+    if(left <= 0){ if(!S.t3.final){ log("t3_time_up"); finalModal(true); } return; }
+    for(let i=0;i<MESSAGES.length;i++){
+      const m = MESSAGES[i];
+      if(t3Elapsed() >= msgDue(i) && !S.t3.shown.find(s=>s.id===m.id)){ showMessage(m); break; }
+      if(S.t3.shown.find(s=>s.id===m.id) && !S.t3.replies[m.id]){ showMessage(m, true); break; }
+    }
+  };
+  tick(); timers.push(setInterval(tick, 1000));
+}
+
+function renderTabs(){
+  const tab = S.t3.tab;
+  const counts = { questions:S.t3.questions.length, features:S.t3.features.length, risks:S.t3.risks.length };
+  $("#tabs").innerHTML = Object.keys(LISTS).map(k=>`<button class="tab ${tab===k?'on':''}" data-tab="${k}">${LISTS[k].icon} ${LISTS[k].title}<span class="ct">${counts[k]}</span></button>`).join("")
+    + `<button class="tab ${tab==='sketch'?'on':''}" data-tab="sketch">✏️ Sketch</button>`;
+  $$("#tabs .tab").forEach(b=> b.onclick = ()=>{ if(S.t3.tab===b.dataset.tab) return; S.t3.tab=b.dataset.tab; log("tab",{tab:S.t3.tab}); renderTabs(); });
+  if(tab==="sketch") renderSketch(); else renderList(tab);
+}
+function renderList(key){
+  const cfg = LISTS[key], items = S.t3[key];
+  $("#tabBody").innerHTML = `
+    <p class="muted" style="margin-top:0">${cfg.help}</p>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="newItem" placeholder="${esc(cfg.ph)}" aria-label="New item" enterkeyhint="enter" autocapitalize="sentences" autocomplete="off"><button class="btn" id="addItem">Add</button></div>
+    <ul class="items">${items.map(it=>`
+      <li class="item" data-id="${it.id}">
+        ${key==="features" ? `<span class="prio" aria-label="Priority">${Object.keys(PRIO).map(p=>`<button class="${p} ${it.priority===p?'on':''}" data-p="${p}" title="${PRIO[p]}">${p}</button>`).join("")}</span>` : ""}
+        <span class="txt">${esc(it.text)}</span>
+        <button class="ibtn" data-act="edit" aria-label="Edit">✎</button>
+        <button class="ibtn" data-act="del" aria-label="Delete">✕</button>
+      </li>`).join("")}</ul>
+    ${!items.length ? `<p class="muted small" style="margin-top:12px">Nothing here yet.</p>` : ""}`;
+  const add = ()=>{
+    const v = $("#newItem").value.trim(); if(!v) return;
+    const it = { id: key[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,5), text:v, t:Date.now(), minute:+(t3Elapsed()/60000/TIME_SCALE).toFixed(1) };
+    if(key==="features") it.priority = null;
+    items.push(it); log("item_add",{list:key, id:it.id, text:v, minute:it.minute});
+    renderTabs(); setTimeout(()=>{ const n=$("#newItem"); if(n) n.focus(); }, 30);
+  };
+  $("#addItem").onclick = add;
+  $("#newItem").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); add(); } });
+  $$("#tabBody .item").forEach(li=>{
+    const it = items.find(x=>x.id===li.dataset.id);
+    $$(".prio button", li).forEach(b=> b.onclick = ()=>{
+      const from = it.priority, to = (from===b.dataset.p) ? null : b.dataset.p;
+      it.priority = to; log("priority",{id:it.id, text:it.text, from, to, minute:+(t3Elapsed()/60000/TIME_SCALE).toFixed(1)}); renderTabs();
+    });
+    $('[data-act="del"]', li).onclick = ()=>{
+      items.splice(items.indexOf(it),1); log("item_delete",{list:key, id:it.id, text:it.text, priority:it.priority||null, minute:+(t3Elapsed()/60000/TIME_SCALE).toFixed(1)}); renderTabs();
+    };
+    $('[data-act="edit"]', li).onclick = ()=>{
+      const box = openModal(`<h3>Edit</h3><textarea id="edTxt">${esc(it.text)}</textarea>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" id="ed0">Cancel</button><span class="spacer"></span><button class="btn" id="ed1">Save</button></div>`,{dismissable:true});
+      $("#ed0",box).onclick = closeModal;
+      $("#ed1",box).onclick = ()=>{
+        const v = $("#edTxt",box).value.trim();
+        if(v && v!==it.text){ log("item_edit",{list:key, id:it.id, from:it.text, to:v, minute:+(t3Elapsed()/60000/TIME_SCALE).toFixed(1)}); it.text = v; it.edited = (it.edited||0)+1; }
+        closeModal(); renderTabs();
+      };
+    };
+  });
+}
+
+/* ---------- Sketch pad ---------- */
+let strokes = [], baseImg = null, penColour = "#1c2333", sketchSaveH = null, eraser = false, penSeen = false;
+function renderSketch(){
+  $("#tabBody").innerHTML = `
+    <p class="muted" style="margin-top:0">Sketch the <b>main screen</b> of your app with your finger or an Apple Pencil. Boxes, labels and arrows are plenty, and it doesn't need to be neat.</p>
+    <div class="row" style="margin-bottom:10px">
+      ${["#1c2333","#2b55d6","#c23b3b","#138a63"].map(c=>`<button class="pen ${c===penColour&&!eraser?'on':''}" data-c="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join("")}
+      <button class="tool ${eraser?'on':''}" id="skErase" aria-label="Eraser">🧽</button>
+      <span class="spacer"></span><button class="btn ghost sm" id="skUndo">↶ Undo</button><button class="btn ghost sm" id="skClear">Clear</button>
+    </div>
+    <div class="sketchwrap"><canvas class="sketch" id="cv"></canvas></div>`;
+  const cv = $("#cv"), ctx = cv.getContext("2d");
+  const fit = ()=>{ const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio||1; cv.width = r.width*dpr; cv.height = r.height*dpr; draw(); };
+  const draw = ()=>{
+    ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height);
+    if(baseImg) ctx.drawImage(baseImg,0,0,cv.width,cv.height);
+    drawStrokes(ctx, cv.width, cv.height);
+  };
+  if(!baseImg && S.t3.sketch && !strokes.length){
+    const im = new Image(); im.onload = ()=>{ baseImg = im; draw(); }; im.src = S.t3.sketch;
+  }
+  fit(); window.onresize = ()=>{ if($("#cv")) fit(); };
+  let cur = null;
+  const pt = e=>{ const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; };
+  cv.addEventListener("pointerdown", e=>{
+    if(e.pointerType==="pen") penSeen = true;
+    if(penSeen && e.pointerType==="touch") return;          // palm rejection once a Pencil has been used
+    if(cur) return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    cur = {c: eraser ? "#ffffff" : penColour, w: eraser ? 6 : (e.pointerType==="touch" ? 1.4 : 1), id:e.pointerId, p:[pt(e)]}; strokes.push(cur);
+  });
+  cv.addEventListener("pointermove", e=>{ if(!cur || e.pointerId!==cur.id) return; const p = pt(e), l = cur.p[cur.p.length-1]; if(Math.hypot(p[0]-l[0],p[1]-l[1])<0.003) return; cur.p.push(p); draw(); });
+  const up = e=>{ if(!cur || e.pointerId!==cur.id) return; cur = null; S.t3.sketchStrokes++; scheduleSketchSave(); };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  $$(".pen").forEach(b=> b.onclick = ()=>{ penColour = b.dataset.c; eraser = false; $("#skErase").classList.remove("on"); $$(".pen").forEach(x=>x.classList.toggle("on",x===b)); });
+  $("#skErase").onclick = ()=>{ eraser = true; $$(".pen").forEach(x=>x.classList.remove("on")); $("#skErase").classList.add("on"); };
+  $("#skUndo").onclick = ()=>{ if(strokes.length){ strokes.pop(); draw(); scheduleSketchSave(); } };
+  $("#skClear").onclick = ()=>{ strokes = []; baseImg = null; draw(); log("sketch_clear"); scheduleSketchSave(); };
+}
+function drawStrokes(ctx, W, H){
+  ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth = Math.max(2, W/320);
+  strokes.forEach(s=>{
+    ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(2, W/320) * (s.w||1); ctx.beginPath();
+    s.p.forEach((p,i)=> i ? ctx.lineTo(p[0]*W,p[1]*H) : ctx.moveTo(p[0]*W,p[1]*H));
+    if(s.p.length===1) ctx.lineTo(s.p[0][0]*W+0.1, s.p[0][1]*H+0.1);
+    ctx.stroke();
+  });
+}
+function scheduleSketchSave(){
+  clearTimeout(sketchSaveH);
+  sketchSaveH = setTimeout(saveSketchNow, 600);
+}
+function saveSketchNow(){
+  const W=640, H=400, off = document.createElement("canvas"); off.width=W; off.height=H;
+  const c = off.getContext("2d"); c.fillStyle="#fff"; c.fillRect(0,0,W,H);
+  if(baseImg) c.drawImage(baseImg,0,0,W,H);
+  drawStrokes(c, W, H);
+  const empty = !baseImg && !strokes.length;
+  S.t3.sketch = empty ? null : off.toDataURL("image/jpeg", 0.6);
+  log("sketch_update",{ strokes:S.t3.sketchStrokes, minute:+(t3Elapsed()/60000/TIME_SCALE).toFixed(1) });
+}
+
+/* ---------- Client messages ---------- */
+function renderInbox(){
+  const shown = S.t3.shown.map(s=>({ ...s, m: MESSAGES.find(m=>m.id===s.id) }));
+  $("#inbox").innerHTML = shown.length ? shown.slice().reverse().map(s=>`
+    <div class="msg ${S.t3.replies[s.id]?'':'new'}">
+      <div class="when">Message ${MESSAGES.indexOf(s.m)+1} · at ${fmt(s.t - S.t3.startedAt)}</div>
+      <div>${esc(s.m.text)}</div>
+      ${S.t3.replies[s.id] ? `<div class="small muted" style="margin-top:6px"><b>Your reply:</b> ${esc(S.t3.replies[s.id].text)||"<i>(no reply)</i>"}</div>`:""}
+    </div>`).join("") : `<p class="muted">No messages yet. The client will be in touch!</p>`;
+}
+function showMessage(m, reopening){
+  if(!reopening){ S.t3.shown.push({ id:m.id, t:Date.now() }); log("message_shown",{id:m.id, minute:+(t3Elapsed()/60000/TIME_SCALE).toFixed(1)}); renderInbox(); }
+  const box = openModal(`<h2>📩 New message from the client</h2>
+    <div class="intro">${esc(m.text)}</div>
+    <label><b>How does this change your plan? What will you do about it?</b></label>
+    <textarea id="mr" placeholder="Reply to the client. You can update your lists afterwards too."></textarea>
+    <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn" id="mrSend">Send reply and go back to my plan</button></div>`);
+  $("#mrSend",box).onclick = ()=>{
+    const text = $("#mr",box).value.trim();
+    const shownAt = S.t3.shown.find(s=>s.id===m.id).t;
+    S.t3.replies[m.id] = { text, t:Date.now(), secs: Math.round((Date.now()-shownAt)/1000), words: words(text) };
+    log("message_reply",{ id:m.id, text, words:words(text) });
+    closeModal(); renderInbox(); sendResults("message-"+m.id);
+  };
+}
+
+/* ---------- Final reflection ---------- */
+function finalModal(timeUp){
+  const box = openModal(`<h2>${timeUp?"⏰ Time's up!":"Nearly done!"}</h2>
+    <p>Three last questions. Answer in your own words; there are no wrong answers.</p>
+    <label><b>1. If you could only build ONE thing first, what would it be and why?</b></label><textarea id="f1"></textarea>
+    <label style="display:block;margin-top:10px"><b>2. Which client message changed your plan the most, and how?</b></label><textarea id="f2"></textarea>
+    <label style="display:block;margin-top:10px"><b>3. If you had another hour, what would you do next?</b></label><textarea id="f3"></textarea>
+    <div class="row" style="margin-top:14px">${timeUp?"":`<button class="btn ghost" id="fBack">Back to my plan</button>`}<span class="spacer"></span><button class="btn good" id="fDone">Submit and finish</button></div>`);
+  if(!timeUp) $("#fBack",box).onclick = ()=>{ S.t3.finishedEarly=false; log("t3_finish_cancel"); closeModal(); };
+  $("#fDone",box).onclick = ()=>{
+    if(S.t3.tab==="sketch" && strokes.length) saveSketchNow();
+    S.t3.final = { buildFirst:$("#f1",box).value.trim(), changedMost:$("#f2",box).value.trim(), anotherHour:$("#f3",box).value.trim(), t:Date.now() };
+    S.t3.endedAt = Date.now();
+    log("t3_final", S.t3.final);
+    S.stage = "end"; S.finishedAt = Date.now(); log("session_end");
+    render();
+  };
+}
+
+/* ================================================================
+   End screen
+   ================================================================ */
+function renderEnd(){
+  $("#app").innerHTML = `
+  <div class="topbar"><div class="wrap"><strong>All done</strong><span class="spacer"></span><span class="pill">${esc(S.candidateId)}</span></div></div>
+  <div class="wrap"><div class="panel" style="max-width:720px;margin:0 auto;text-align:center">
+    <h1>Thank you! 🎉</h1>
+    <p>You've finished the activity. Please let the assessor know.</p>
+    <p class="muted small" id="sendStatus">${CFG.endpoint ? "Saving your results…" : ""}</p>
+  </div>
+  <div class="panel" style="max-width:720px;margin:16px auto 0">
+    <h3>For the assessor</h3>
+    <p class="small muted">Results are saved on this iPad. ${CFG.endpoint ? "They are also sent to the results sheet. " : ""}Tap <b>Send results</b> to AirDrop or email the results file to the assessor's computer, load it into the assessor dashboard, then reset the iPad for the next candidate.</p>
+    <div class="row"><button class="btn" id="share">📤 Send results (AirDrop / email)</button><button class="btn ghost" id="dl">⬇ Save to Files</button><button class="btn ghost" id="resend" ${CFG.endpoint?"":"hidden"}>Send again</button><span class="spacer"></span><button class="btn ghost" id="rst">Reset for next candidate</button></div>
+  </div></div>`;
+  $("#dl").onclick = ()=>{ downloadResults(); log("results_downloaded"); };
+  $("#share").onclick = shareResults;
+  $("#rst").onclick = confirmReset;
+  const doSend = async ()=>{
+    if(!CFG.endpoint) return;
+    $("#sendStatus").textContent = "Saving your results…";
+    const st = await sendResults("final");
+    $("#sendStatus").textContent = st==="confirmed" ? "✓ Results saved to the results sheet." : st==="sent" ? "✓ Results sent." : "⚠ Couldn't reach the results sheet. The assessor can download the file instead.";
+  };
+  $("#resend").onclick = doSend;
+  if(CFG.endpoint && !S.sends.some(s=>s.kind==="final" && s.status!=="failed")) doSend();
+  else if(CFG.endpoint) $("#sendStatus").textContent = "✓ Results sent.";
+}
+
+/* Tablet helpers */
+let wakeLock = null;
+async function keepAwake(){
+  try{ if("wakeLock" in navigator && !document.hidden && !wakeLock && S.stage!=="start" && S.stage!=="end"){ wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", ()=>{ wakeLock=null; }); } }catch(e){}
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) keepAwake(); });
+document.addEventListener("click", keepAwake, {passive:true});
+["gesturestart","gesturechange"].forEach(t=> document.addEventListener(t, e=> e.preventDefault()));
+window.addEventListener("beforeunload", e=>{ if(["t1","t1done","t3"].includes(S.stage)){ e.preventDefault(); e.returnValue=""; } });
+
+render();
+</script>
+</body>
+</html>

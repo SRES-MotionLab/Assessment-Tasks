@@ -12,7 +12,8 @@ A **💭 Note a thought** button is always on screen. It's the written equivalen
 ## Files
 
 ```
-index.html        candidate activity
+index.html        candidate activity (computers)
+tablet.html       candidate activity (iPads and tablets)
 assessor.html     assessor dashboard (scores, evidence, timelines, CSV export)
 config.js         settings: candidate numbers, timings, optional live-collection URL
 samples/          five simulated candidates for demonstrating the dashboard
@@ -53,6 +54,24 @@ google-apps-script/Code.gs   optional: collect results live in a Google Sheet
 
 To reach download or reset in the middle of a session (for example, if a candidate has to leave), open the candidate address with `?assessor=1` added.
 
+## 3b. Running it on iPads (tablet version)
+
+Use `tablet.html` instead of the main page, for example `https://YOUR-USERNAME.github.io/placement-activity/tablet.html` (add `?demo=1` to try it quickly). It's the same activity, uses the same `config.js` settings, and its results load into the same dashboard, marked "tablet version". What's different:
+
+- **Landscape layout with bigger tap targets.** In portrait, a tip suggests turning the iPad sideways.
+- **Easier editing.** Tap a tile to **Replace it**, **Add before**, **Add after** or **Delete** it.
+- **A "Progress!" clue on the bug-fix level** once the first bug is fixed.
+- **Pop-ups sit at the top of the screen,** so the on-screen keyboard doesn't cover the text box.
+- **Apple Pencil support in the sketch.** Once a Pencil touches the screen, the sketch ignores your palm, and there's an eraser.
+- **No accidental zooming or text selection, and the screen stays awake** during the activity.
+- **📤 Send results** at the end opens the iPad's share sheet, so you can **AirDrop** or email the file straight to the assessor's computer. **Save to Files** is a backup.
+
+**Recommended iPad set-up (once per iPad):**
+1. Open the `tablet.html` address in Safari, tap the **Share** button, then **Add to Home Screen**. The activity then opens full-screen like an app, with no address bar or tabs to wander off to.
+2. Turn on **Guided Access** (Settings → Accessibility → Guided Access). Triple-click the side or top button once the activity is open to lock the iPad to it.
+3. Always open the activity the same way, either from the Home Screen icon or always in Safari. Saved progress isn't shared between the two.
+4. Make sure AirDrop is set to receive from *Contacts only* or *Everyone for 10 minutes* on the assessor's Mac.
+
 ## 4. Live collection (optional, avoids moving files around)
 
 If you have a Google account, results can go straight into a Google Sheet as candidates work. The dashboard can then **Fetch latest results** at any time, including mid-session to see progress.
@@ -74,7 +93,7 @@ The dashboard suggests a band (1–4) for each of six criteria, using the logged
 | Criterion | Main evidence used |
 |---|---|
 | Breaking problems down, patterns and generalising | Levels 2, 3 and 5 (loop, loops inside loops, two robots): solved or not, attempts, tiles used, hints |
-| Testing and debugging | Level 4 (two bugs): whether both were found, edits needed (the minimum is 5), attempts, use of **Step** to trace |
+| Testing and debugging | Level 4 (two bugs): whether both were found, edits needed (the minimum is 5 on computers, 3 on the tablet version), attempts, use of **Step** to trace |
 | Asking clarifying questions | Number of client questions and range of topics |
 | Prioritising and thinking about users | Features listed, percentage prioritised, use of Must/Should/Could/Won't, coverage of clashes, training, no-shows and accessibility |
 | Adapting to change | For each client message, whether they updated the plan and whether they replied thoughtfully (the budget message needs re-prioritising) |
